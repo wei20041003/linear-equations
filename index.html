@@ -1,0 +1,1897 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>直線方程式探索世界｜學生互動學習版</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap');
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', 'Noto Sans TC', sans-serif;
+      user-select: none;
+    }
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+    }
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #f8fafc;
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.45);
+      border-radius: 9999px;
+    }
+    input[type="range"] {
+      accent-color: #38bdf8;
+    }
+  </style>
+</head>
+<body>
+  <div id="canvas-container"></div>
+
+  <!-- Top Header -->
+  <header id="topBar" class="fixed top-0 left-0 right-0 z-20 px-3 py-2 flex items-center justify-between gap-2 glass-panel">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-amber-400 to-sky-500 flex items-center justify-center text-slate-950 font-bold text-sm shrink-0 shadow">L</div>
+      <div class="min-w-0">
+        <div class="font-bold text-sm sm:text-base truncate">直線方程式探索世界</div>
+        <div id="breadcrumbText" class="text-[11px] text-sky-300/90 truncate">探索大廳 ／ 請移動角色前往發光平台</div>
+      </div>
+    </div>
+
+    <div class="hidden lg:flex items-center gap-1.5">
+      <button data-station="0" class="station-pill px-2.5 py-1 rounded-lg text-xs font-medium bg-white/10 hover:bg-sky-500/30 border border-white/15 transition">1. 點斜式與斜截式</button>
+      <button data-station="1" class="station-pill px-2.5 py-1 rounded-lg text-xs font-medium bg-white/10 hover:bg-emerald-500/30 border border-white/15 transition">2. 截距與截距式</button>
+      <button data-station="2" class="station-pill px-2.5 py-1 rounded-lg text-xs font-medium bg-white/10 hover:bg-violet-500/30 border border-white/15 transition">3. 一般式與轉換</button>
+      <button data-station="3" class="station-pill px-2.5 py-1 rounded-lg text-xs font-medium bg-white/10 hover:bg-amber-500/30 border border-white/15 transition">4. 即時作答與題庫</button>
+    </div>
+
+    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <button id="themeToggleBtn" class="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-amber-400/20 hover:bg-amber-400/30 border border-amber-300/40 text-amber-200 transition flex items-center gap-1">
+        <span id="themeIcon">☀️</span>
+        <span id="themeLabel">早晨</span>
+      </button>
+      <button id="quickMenuBtn" class="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-sky-500/25 hover:bg-sky-500/40 border border-sky-400/40 text-sky-100 transition">
+        ▸ 探索入口
+      </button>
+    </div>
+  </header>
+
+  <!-- Quick Jump Dropdown -->
+  <div id="quickMenu" class="hidden fixed top-14 right-3 z-30 w-64 rounded-2xl p-2 glass-panel shadow-2xl">
+    <div class="text-[11px] text-slate-300 px-2 py-1 font-semibold">快速傳送至學習站點</div>
+    <button data-station="0" class="station-jump w-full text-left px-3 py-2 rounded-xl text-xs hover:bg-white/10 transition flex items-center justify-between">
+      <span>1. 點斜式與鉛直線</span><span class="text-sky-300">→</span>
+    </button>
+    <button data-station="1" class="station-jump w-full text-left px-3 py-2 rounded-xl text-xs hover:bg-white/10 transition flex items-center justify-between">
+      <span>2. 截距、斜截式與截距式</span><span class="text-emerald-300">→</span>
+    </button>
+    <button data-station="2" class="station-jump w-full text-left px-3 py-2 rounded-xl text-xs hover:bg-white/10 transition flex items-center justify-between">
+      <span>3. 一般式與四種形式比較</span><span class="text-violet-300">→</span>
+    </button>
+    <button data-station="3" class="station-jump w-full text-left px-3 py-2 rounded-xl text-xs hover:bg-white/10 transition flex items-center justify-between">
+      <span>4. 課堂即時作答與 14 題庫</span><span class="text-amber-300">→</span>
+    </button>
+    <div class="border-t border-white/10 my-1"></div>
+    <button id="openSetupModalBtn" class="w-full text-left px-3 py-2 rounded-xl text-xs text-slate-300 hover:bg-white/10 transition">
+      ⚙ Google 試算表連線設定
+    </button>
+  </div>
+
+  <!-- Bottom Left Controls -->
+  <div class="fixed bottom-3 left-3 z-20 flex flex-col gap-2">
+    <div class="flex items-end gap-2.5">
+      <div class="w-24 h-24 rounded-full glass-panel p-1.5 grid grid-cols-3 grid-rows-3 place-items-center shadow-xl">
+        <div></div>
+        <button id="padUp" class="w-7 h-7 rounded-full bg-white/15 hover:bg-sky-500/40 active:bg-sky-500 text-xs flex items-center justify-center">▲</button>
+        <div></div>
+        <button id="padLeft" class="w-7 h-7 rounded-full bg-white/15 hover:bg-sky-500/40 active:bg-sky-500 text-xs flex items-center justify-center">◀</button>
+        <div class="w-3 h-3 rounded-full bg-amber-400/70"></div>
+        <button id="padRight" class="w-7 h-7 rounded-full bg-white/15 hover:bg-sky-500/40 active:bg-sky-500 text-xs flex items-center justify-center">▶</button>
+        <div></div>
+        <button id="padDown" class="w-7 h-7 rounded-full bg-white/15 hover:bg-sky-500/40 active:bg-sky-500 text-xs flex items-center justify-center">▼</button>
+        <div></div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button id="camToggleBtn" class="px-3 py-2 rounded-xl text-xs font-medium glass-panel hover:bg-slate-800/90 transition flex flex-col items-center gap-0.5 shadow-lg">
+          <span class="text-sm">🎥</span>
+          <span>跟隨視角</span>
+        </button>
+        <button id="avatarToggleBtn" class="px-3 py-2 rounded-xl text-xs font-medium glass-panel hover:bg-slate-800/90 transition flex flex-col items-center gap-0.5 shadow-lg">
+          <span id="avatarEmoji" class="text-sm">🧑</span>
+          <span id="avatarNameText">學生男孩</span>
+        </button>
+        <button id="resetPosBtn" class="px-3 py-2 rounded-xl text-xs font-medium glass-panel hover:bg-slate-800/90 transition flex flex-col items-center gap-0.5 shadow-lg">
+          <span class="text-sm">🧭</span>
+          <span>回到原點</span>
+        </button>
+      </div>
+    </div>
+    <div class="hidden sm:block text-[11px] px-3 py-1 rounded-xl glass-panel text-slate-300 w-fit">
+      操作：點擊地面或平台移動 ／ WASD 或方向鍵行走 ／ 拖曳畫面旋轉視角
+    </div>
+  </div>
+
+  <!-- Bottom Center Mission Toast -->
+  <div id="missionBanner" class="fixed bottom-3 left-1/2 -translate-x-1/2 z-10 hidden xl:flex items-center gap-2 px-4 py-1.5 rounded-full glass-panel text-xs text-sky-100 shadow-lg">
+    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+    <span id="missionText">任務：前往任一發光六角平台，調整參數觀察地面 3D 直線變化！</span>
+  </div>
+
+  <!-- Floating Interactive Learning Modal -->
+  <aside id="stationPanel" class="hidden fixed top-14 right-3 bottom-16 sm:bottom-3 z-20 w-[calc(100vw-1.5rem)] sm:w-[440px] md:w-[470px] rounded-2xl glass-panel shadow-2xl flex flex-col overflow-hidden">
+    <div class="px-4 py-3 border-b border-white/15 flex items-center justify-between gap-2 shrink-0">
+      <div>
+        <div id="panelTag" class="text-[11px] font-semibold uppercase tracking-wider text-sky-300">學習站點</div>
+        <h2 id="panelTitle" class="text-sm sm:text-base font-bold">點斜式與鉛直線</h2>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button id="prevStationBtn" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs">上一站</button>
+        <button id="nextStationBtn" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs">下一站</button>
+        <button id="closePanelBtn" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-rose-500/40 text-xs font-bold">✕</button>
+      </div>
+    </div>
+
+    <div id="panelBody" class="flex-1 overflow-y-auto custom-scroll p-4 space-y-4 text-xs sm:text-sm"></div>
+  </aside>
+
+  <!-- Google Sheet Connection Modal -->
+  <div id="setupModal" class="hidden fixed inset-0 z-40 bg-black/60 flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl glass-panel p-5 space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base">Google 試算表即時作答連線設定</h3>
+        <button id="closeSetupModalBtn" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-xs">✕</button>
+      </div>
+      <p class="text-xs text-slate-300 leading-relaxed">
+        若老師已建立 Google 試算表與 Apps Script 接收網址，請貼在下方即可啟用「真實班級作答回傳」；若留空則以「單機即時診斷模式」運作，所有回饋與詳解皆可正常體驗。
+      </p>
+      <div>
+        <label class="block text-xs text-slate-300 mb-1">Apps Script Web App 網址 (https://script.google.com/...)</label>
+        <input id="gasUrlInput" type="url" placeholder="https://script.google.com/macros/s/xxxxx/exec" class="w-full px-3 py-2 rounded-lg bg-slate-900/90 border border-white/20 text-xs text-white focus:outline-none focus:border-sky-400" />
+      </div>
+      <div class="flex justify-end gap-2 pt-1">
+        <button id="clearGasUrlBtn" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs">改回單機模式</button>
+        <button id="saveGasUrlBtn" class="px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-xs">儲存設定</button>
+      </div>
+      <div class="border-t border-white/15 pt-3 space-y-2">
+        <div class="flex items-center justify-between">
+          <h4 class="font-semibold text-xs text-sky-300">外部 3D 模型 (.glb) 載入狀態</h4>
+          <span class="text-[11px] text-slate-400">資料夾：./models/</span>
+        </div>
+        <div id="glbStatusList" class="grid grid-cols-2 gap-1.5 text-[11px]"></div>
+        <p class="text-[11px] text-slate-400 leading-relaxed">
+          未放入外部 .glb 時會自動使用內建 3D 模型；將 avatar.glb、tree.glb、lantern.glb、pavilion.glb 放入 models/ 資料夾並架站即可自動升級外觀。
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastBox" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-semibold text-xs shadow-xl"></div>
+
+  <script>
+    // ==========================================
+    // 1. State & Curriculum Data (From PDFs)
+    // ==========================================
+    const state = {
+      theme: 'morning', // Default to warm golden-hour garden matching concept image!
+      camMode: 'follow',
+      avatarIndex: 0,
+      activeStation: null,
+      gasUrl: '',
+      s1: { x0: 2, y0: 1, m: 0.5, isVertical: false, holeMode: false },
+      s2: { a: 4, b: 3 },
+      s3: { a: 3, b: -4, c: -12 },
+      s4: {
+        tab: 'diagnostic',
+        studentName: '',
+        studentNo: '',
+        diagIndex: 0,
+        diagAnswers: {},
+        bankFilter: 'all',
+        showSol: {}
+      }
+    };
+
+    try {
+      const savedUrl = localStorage.getItem('linear_eq_gas_url');
+      if (savedUrl) state.gasUrl = savedUrl;
+    } catch (e) {}
+
+    const diagnosticQuestions = [
+      {
+        id: 'Q1',
+        tag: '重點一｜點斜式反讀與點在線上',
+        prompt: '已知直線 L : y + 2 = -3(x - 1)，下列敘述何者正確？',
+        options: [
+          '(A) 過定點 (1, 2)，斜率為 -3',
+          '(B) 過定點 (1, -2)，斜率為 -3，且點 (0, 1) 在 L 上',
+          '(C) 過定點 (-1, -2)，斜率為 -3',
+          '(D) 過定點 (1, -2)，斜率為 3，且點 (0, 1) 不在 L 上'
+        ],
+        correct: 1,
+        misconceptions: {
+          0: '注意看 y + 2 要改寫成 y - (-2)，所以 y₀ 是 -2 而不是 +2 喔！',
+          2: 'x - 1 對應的 x 坐標是 +1，y + 2 才需要變號成 -2。',
+          3: '等號右邊括號外的係數 -3 就是斜率，不需要變號。'
+        },
+        explanation: '改寫為 y - (-2) = -3(x - 1)，可知過定點 (1, -2)、斜率為 -3；將 (0, 1) 代入得左邊 1+2=3、右邊 -3(0-1)=3，兩邊相等，故 (0, 1) 在直線 L 上。'
+      },
+      {
+        id: 'Q2',
+        tag: '重點二｜小心 x 截距陷阱（隨堂練習 2）',
+        prompt: '求斜率為 -1/2 且「x 截距為 4」的直線方程式（化為一般式）：',
+        options: [
+          '(A) x + 2y - 8 = 0（誤代成 y = -1/2 x + 4）',
+          '(B) x + 2y - 4 = 0',
+          '(C) x - 2y - 4 = 0',
+          '(D) 2x + y - 8 = 0'
+        ],
+        correct: 1,
+        misconceptions: {
+          0: '抓到常見迷思！題目給的是「x 截距為 4」，代表過 (4, 0)，不是 y 截距 (0, 4)，不能直接寫 y = -1/2 x + 4！',
+          2: '代入點斜式 y - 0 = -1/2(x - 4) 同乘 2 後，移項時注意正負號：2y = -x + 4 → x + 2y - 4 = 0。',
+          3: '斜率是 -1/2 不是 -2，再確認一次點斜式係數喔！'
+        },
+        explanation: 'x 截距為 4 代表直線通過點 (4, 0)。代入點斜式 y - 0 = -1/2(x - 4) ⇒ 2y = -x + 4 ⇒ x + 2y - 4 = 0。'
+      },
+      {
+        id: 'Q3',
+        tag: '重點二｜截距相等與過原點陷阱（試題庫第 7 題）',
+        prompt: '已知直線 L 通過點 P(-2, 6)，且在 x 軸與 y 軸上的「截距相等」，求直線 L 的所有可能方程式？',
+        options: [
+          '(A) 只有一條：x + y - 4 = 0',
+          '(B) 只有一條：3x + y = 0',
+          '(C) 兩條：x + y - 4 = 0 或 3x + y = 0',
+          '(D) 兩條：x + y - 4 = 0 或 x - y + 8 = 0'
+        ],
+        correct: 2,
+        misconceptions: {
+          0: '小心！設截距式 x/a + y/a = 1 時已經預設 a ≠ 0，會自動漏掉「兩截距皆為 0（過原點）」的直線！',
+          1: '除了過原點的 3x + y = 0 之外，還有兩截距同為非零常數 a 的直線 x + y - 4 = 0。',
+          3: '題目說「截距相等」（同正負），不是「截距距離相等（差負號）」，請注意截距是有正負號的坐標值！'
+        },
+        explanation: '情形一（兩截距皆不為 0）：設 x/a + y/a = 1，代 (-2, 6) 得 a = 4 ⇒ x + y - 4 = 0。情形二（兩截距皆為 0，即過原點）：過 (0,0) 與 (-2,6)，斜率 -3 ⇒ 3x + y = 0。共 2 條！'
+      },
+      {
+        id: 'Q4',
+        tag: '重點三｜一般式、水平線與鉛直線（試題庫第 3 題改編）',
+        prompt: '已知三條直線 L₁: 3x - 4y - 12 = 0、L₂: x + 5 = 0、L₃: y - 2 = 0，下列敘述何者「正確」？',
+        options: [
+          '(A) L₁ 的 y 截距為 3',
+          '(B) L₂ 的斜率為 0，且 x 截距為 -5',
+          '(C) L₃ 的斜率為 0，且沒有 x 截距',
+          '(D) L₁ 的斜率為 -3/4'
+        ],
+        correct: 2,
+        misconceptions: {
+          0: 'L₁ 整理為 y = 3/4 x - 3，y 截距是 -3（常漏負號！）。',
+          1: 'L₂ : x = -5 是鉛直線，「沒有斜率」，不是斜率為 0！水平線才是斜率為 0。',
+          3: '3x - 4y - 12 = 0 移項得 4y = 3x - 12 ⇒ y = 3/4 x - 3，斜率是 +3/4。'
+        },
+        explanation: 'L₁: y = 3/4 x - 3（斜率 3/4、y 截距 -3）；L₂: x = -5（鉛直線無斜率）；L₃: y = 2（水平線斜率為 0，與 x 軸平行故無 x 截距）。故 (C) 正確！'
+      },
+      {
+        id: 'Q5',
+        tag: '重點三｜一般式係數判別象限（試題庫第 9 題）',
+        prompt: '若直線 L : ax + by + c = 0 滿足下列哪一組條件，則 L「會」通過第二象限？',
+        options: [
+          '(A) c = 0, ab < 0',
+          '(B) ab < 0, bc > 0',
+          '(C) b = 0, ac < 0',
+          '(D) ab < 0, ac > 0'
+        ],
+        correct: 3,
+        misconceptions: {
+          0: 'c = 0 過原點，且 ab < 0 表示斜率 -a/b > 0，僅通過第一、三象限。',
+          1: 'b, c 同號且 a 異號 ⇒ x 截距 -c/a > 0、y 截距 -c/b < 0，通過一、三、四象限。',
+          2: 'b = 0 且 ac < 0 ⇒ x = -c/a > 0，為 y 軸右側鉛直線，僅過一、四象限。'
+        },
+        explanation: 'ab < 0 且 ac > 0 表示 a, c 同號且 b 異號 ⇒ x 截距 -c/a < 0、y 截距 -c/b > 0，直線通過第一、二、三象限，故選 (D)！'
+      }
+    ];
+
+    const questionBank = [
+      { id: 1, level: 'basic', levelLabel: '基礎', src: '108 台東高中', q: '通過點 (2, 5) 且斜率為 2 的直線方程式為？', ans: '2x - y + 1 = 0（或 y = 2x + 1）', sol: '由點斜式：y - 5 = 2(x - 2) ⇒ y - 5 = 2x - 4 ⇒ 2x - y + 1 = 0。' },
+      { id: 2, level: 'basic', levelLabel: '基礎', src: '108 台東高中', q: '通過兩點 (3, 0) 與 (0, 4) 的直線方程式為？', ans: '4x + 3y - 12 = 0', sol: '兩點即為 x 截距 3 與 y 截距 4（皆不為 0），代入截距式 x/3 + y/4 = 1，同乘 12 得 4x + 3y - 12 = 0。' },
+      { id: 3, level: 'basic', levelLabel: '基礎', src: '自編基礎題', q: '（多選）L₁: 3x - 4y - 12 = 0、L₂: x + 5 = 0、L₃: y - 2 = 0，選出正確選項：(A) L₁斜率 3/4 (B) L₁ y截距 3 (C) L₁ x截距 4 (D) L₂斜率 0 且 x截距 -5 (E) L₃斜率 0 且無 x截距', ans: '(A)(C)(E)', sol: 'L₁: y = 3/4 x - 3，斜率 3/4、y 截距 -3、x 截距 4；L₂ 鉛直線無斜率；L₃ 水平線斜率 0 且無 x 截距。' },
+      { id: 4, level: 'basic', levelLabel: '基礎', src: '108 平鎮高中', q: '對於任意實數 a 而言，直線 y = ax + 3 恆過一定點，此定點為？', ans: '(0, 3)', sol: '不論斜率 a 如何變化，斜截式的 y 截距固定為 3（令 x = 0 得 y = 3），故恆過定點 (0, 3)。' },
+      { id: 5, level: 'medium', levelLabel: '中等', src: '108 平鎮高中', q: '直線 L 交 x 軸負向於 A，且 OA = 3，與兩坐標軸圍成三角形面積為 6（圖形通過第一、二、三象限），則 L 斜率為？', ans: '4/3', sol: 'A(-3, 0)，設 y 軸正向交點 B(0, b) (b>0)。面積 1/2 × 3 × b = 6 ⇒ b = 4。斜率 m = (4-0)/(0-(-3)) = 4/3。' },
+      { id: 6, level: 'medium', levelLabel: '中等', src: '108 小港高中', q: '直線 L 通過點 A(2, 3)，且與兩坐標軸在第一象限圍成的三角形面積為 12，求 L 方程式。', ans: '3x + 2y - 12 = 0', sol: '設 x/a + y/b = 1 (a,b>0)，1/2 ab = 12 ⇒ b = 24/a。代入 (2,3) 得 2/a + a/8 = 1 ⇒ a² - 8a + 16 = 0 ⇒ a = 4, b = 6 ⇒ 3x + 2y - 12 = 0。' },
+      { id: 7, level: 'medium', levelLabel: '中等', src: '自編經典題', q: '已知直線 L 通過點 P(-2, 6)，且在 x 軸與 y 軸上的截距相等，求 L 所有可能方程式。', ans: 'x + y - 4 = 0 或 3x + y = 0', sol: '情形一（非零截距）：x/a + y/a = 1 代 (-2,6) ⇒ a=4 ⇒ x+y-4=0；情形二（皆為0過原點）：過 (0,0) 與 (-2,6) ⇒ y=-3x ⇒ 3x+y=0。' },
+      { id: 8, level: 'medium', levelLabel: '中等', src: '108 台中一中', q: '已知 A(-1, -2)，直線 AB: 3x - 2y = 1，直線 BC: y = 1。若 △ABC 面積為 6 且 AC 斜率為負，求 AC 斜率。', ans: '-3/2', sol: 'y=1 代入 3x-2y=1 得 B(1, 1)。A 到 y=1 高度為 3，由面積 1/2·BC·3=6 得 BC=4。設 C(t,1) 得 t=5 或 -3；取斜率為負者 C(-3,1)，mAC = (1-(-2))/(-3-(-1)) = -3/2。' },
+      { id: 9, level: 'medium', levelLabel: '中等', src: '108 文華高中', q: '（多選）L: ax + by + c = 0 在哪些條件下可能過第二象限？(1) ac>0, bc>0 (2) ab<0, ac>0 (3) c=0, ab<0 (4) ab<0, bc>0 (5) b=0, ac<0', ans: '(1)(2)', sol: '(1) a,b,c 同號 ⇒ 兩截距皆負，過二三四象限；(2) a,c 同號 b 異號 ⇒ x截距負、y截距正，過一二三象限；其餘皆不過第二象限。' },
+      { id: 10, level: 'hard', levelLabel: '進階', src: '108 文華高中', q: '直線過點 (-5, 3)，在第二象限內與兩坐標軸所圍成三角形面積最小為多少？', ans: '30', sol: '設 x/(-p) + y/q = 1 (p,q>0)，代 (-5,3) 得 5/p + 3/q = 1。由算幾不等式 1 ≥ 2√(15/pq) ⇒ pq ≥ 60，面積 1/2 pq ≥ 30。' },
+      { id: 11, level: 'hard', levelLabel: '進階', src: '108 台南二中', q: '已知 A(5, 2)、B(-3, -2)，若直線 y = mx + m - 7 和線段 AB 有交點，求實數 m 的範圍。', ans: 'm ≥ 3/2 或 m ≤ -5/2', sol: '整理成點斜式 y - (-7) = m(x - (-1))，恆過 P(-1, -7)。算 mPA = 3/2, mPB = -5/2；因鉛直線 x = -1 穿過線段 AB，故 m ≥ 3/2 或 m ≤ -5/2。' },
+      { id: 12, level: 'hard', levelLabel: '學測', src: '114 學測 A', q: 'P(a, 0) (a>0)，L₁, L₂ 過 P 斜率為 -4/3, -3/2，與兩軸圍成兩直角三角形面積差為 3，a 為何？ (A)3√2 (B)6 (C)6√2 (D)9 (E)8√2', ans: '(B) 6', sol: 'L₁ y截距 4a/3 ⇒ △₁ = 2a²/3；L₂ y截距 3a/2 ⇒ △₂ = 3a²/4。面積差 (3/4 - 2/3)a² = a²/12 = 3 ⇒ a² = 36 ⇒ a = 6。' },
+      { id: 13, level: 'hard', levelLabel: '學測', src: '112 學測 A', q: '（多選）L: 5y+(2k-4)x-10k=0，長方形 O(0,0), A(10,0), B(10,6), C(0,6)，L 交 OC, AB 於 D, E。選出正確項：(A)k=4過A (B)過C則斜率-5/2 (C)D在OC上則0≤k≤3 (D)k=1/2則DE在長方形內 (E)DE在長方形內則斜率可為 3/10', ans: '(A)(C)(E)', sol: 'D(0, 2k), E(10, 8-2k), m=(4-2k)/5。(A) k=4 時 E(10,0)=A 正確；(B) 過C⇒k=3⇒m=-2/5；(C) 0≤2k≤6⇒0≤k≤3；(D) k=1/2 時 E(10,7) 超出；(E) 1≤k≤3 ⇒ -2/5≤m≤2/5，3/10 在內。' },
+      { id: 14, level: 'hard', levelLabel: '學測', src: '114 學測 B', q: '三點 A(0, 2)、B(-1, 0)、C(4, 0)。若直線 y = mx 將 △ABC 分成面積相等的兩部分，則 m = ？', ans: '5/6', sol: '△ABC 面積 = 5，半面積 5/2。右側 △AOC 面積 4 > 5/2，故 y=mx 交 AC 於 P(x₀, y₀)。由 △POC 面積 1/2·4·y₀ = 5/2 ⇒ y₀ = 5/4；AC 截距式 x+2y=4 ⇒ x₀ = 3/2 ⇒ m = 5/6。' }
+    ];
+
+    // ==========================================
+    // 2. High-Quality 3D Garden & Bloom Scene
+    // ==========================================
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 400);
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    container.appendChild(renderer.domElement);
+
+    // Optional UnrealBloomPass Post-Processing
+    let composer = null;
+    try {
+      if (typeof THREE.EffectComposer === 'function' && typeof THREE.UnrealBloomPass === 'function') {
+        composer = new THREE.EffectComposer(renderer);
+        composer.addPass(new THREE.RenderPass(scene, camera));
+        const bloomPass = new THREE.UnrealBloomPass(
+          new THREE.Vector2(window.innerWidth, window.innerHeight),
+          0.42, // strength
+          0.55, // radius
+          0.78  // threshold
+        );
+        composer.addPass(bloomPass);
+      }
+    } catch (e) {
+      composer = null;
+    }
+
+    // Painted Panorama Sky Dome (Soft Clouds + Sun/Moon Halo)
+    function makeSkyTexture(c1, c2, c3, c4, isNight) {
+      const c = document.createElement('canvas');
+      c.width = 1024; c.height = 512;
+      const ctx = c.getContext('2d');
+      const grad = ctx.createLinearGradient(0, 0, 0, 512);
+      grad.addColorStop(0.0, c1);
+      grad.addColorStop(0.42, c2);
+      grad.addColorStop(0.72, c3);
+      grad.addColorStop(1.0, c4);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 1024, 512);
+
+      // Soft painted cloud wisps
+      for (let i = 0; i < 28; i++) {
+        const cx = (i * 137) % 1024;
+        const cy = 170 + ((i * 53) % 150);
+        const rx = 70 + (i % 4) * 35;
+        const ry = 14 + (i % 3) * 8;
+        const cg = ctx.createRadialGradient(cx, cy, 4, cx, cy, rx);
+        cg.addColorStop(0, isNight ? 'rgba(148,163,184,0.12)' : 'rgba(255,247,237,0.34)');
+        cg.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = cg;
+        ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+      }
+      // Sun / Moon glow
+      const gx = 720, gy = isNight ? 160 : 250;
+      const sg = ctx.createRadialGradient(gx, gy, 6, gx, gy, isNight ? 55 : 95);
+      sg.addColorStop(0, isNight ? 'rgba(226,232,240,0.95)' : 'rgba(255,251,235,0.98)');
+      sg.addColorStop(0.25, isNight ? 'rgba(147,197,253,0.35)' : 'rgba(253,224,71,0.45)');
+      sg.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = sg;
+      ctx.beginPath(); ctx.arc(gx, gy, isNight ? 55 : 95, 0, Math.PI * 2); ctx.fill();
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      return tex;
+    }
+    const morningSkyTex = makeSkyTexture('#4f46e5', '#93c5fd', '#fed7aa', '#fb923c', false);
+    const nightSkyTex = makeSkyTexture('#020617', '#0f172a', '#1e1b4b', '#312e81', true);
+    const skyMat = new THREE.MeshBasicMaterial({ map: morningSkyTex, side: THREE.BackSide });
+    const skyDome = new THREE.Mesh(new THREE.SphereGeometry(200, 32, 20), skyMat);
+    scene.add(skyDome);
+
+    // Procedural PBR Textures (Stone Plaza Tiles & Meadow Grass)
+    function makeStoneTileTexture() {
+      const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#334155'; ctx.fillRect(0, 0, 256, 256);
+      for (let y = 0; y < 4; y++) {
+        for (let x = 0; x < 4; x++) {
+          const shade = 52 + ((x * 7 + y * 13) % 16);
+          ctx.fillStyle = `rgb(${shade}, ${shade + 10}, ${shade + 22})`;
+          ctx.fillRect(x * 64 + 3, y * 64 + 3, 58, 58);
+        }
+      }
+      for (let i = 0; i < 600; i++) {
+        ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.035)' : 'rgba(0,0,0,0.05)';
+        ctx.fillRect((i * 73) % 256, (i * 41) % 256, 2, 2);
+      }
+      const t = new THREE.CanvasTexture(c);
+      t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.RepeatWrapping; t.repeat.set(13, 13);
+      return t;
+    }
+    function makeGrassTexture() {
+      const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#3f6212'; ctx.fillRect(0, 0, 256, 256);
+      for (let i = 0; i < 900; i++) {
+        ctx.fillStyle = i % 3 === 0 ? 'rgba(132,204,22,0.12)' : 'rgba(20,83,45,0.16)';
+        ctx.fillRect((i * 97) % 256, (i * 59) % 256, 3, 5);
+      }
+      const t = new THREE.CanvasTexture(c);
+      t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.RepeatWrapping; t.repeat.set(20, 20);
+      return t;
+    }
+    const stoneTileTex = makeStoneTileTexture();
+    const grassTex = makeGrassTexture();
+
+    // Lights (Low-angle sunlight for long soft architectural shadows)
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.45);
+    scene.add(ambientLight);
+    const hemiLight = new THREE.HemisphereLight(0xfde68a, 0x1e293b, 0.72);
+    scene.add(hemiLight);
+    const dirLight = new THREE.DirectionalLight(0xffedd5, 1.35);
+    dirLight.position.set(36, 22, -26);
+    dirLight.castShadow = true;
+    dirLight.shadow.mapSize.set(1024, 1024);
+    dirLight.shadow.camera.left = -40; dirLight.shadow.camera.right = 40;
+    dirLight.shadow.camera.top = 40; dirLight.shadow.camera.bottom = -40;
+    scene.add(dirLight);
+
+    // Stars & Firefly/Pollen Particles
+    const starGeo = new THREE.BufferGeometry();
+    const starPos = new Float32Array(800 * 3);
+    for (let i = 0; i < 800; i++) {
+      starPos[i * 3] = (Math.random() - 0.5) * 260;
+      starPos[i * 3 + 1] = 18 + Math.random() * 85;
+      starPos[i * 3 + 2] = (Math.random() - 0.5) * 260;
+    }
+    starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+    const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xf8fafc, size: 0.65, transparent: true, opacity: 0.9 }));
+    scene.add(stars);
+
+    const particleGeo = new THREE.BufferGeometry();
+    const pCount = 220;
+    const pPos = new Float32Array(pCount * 3);
+    for (let i = 0; i < pCount; i++) {
+      pPos[i * 3] = (Math.random() - 0.5) * 70;
+      pPos[i * 3 + 1] = 0.6 + Math.random() * 9;
+      pPos[i * 3 + 2] = (Math.random() - 0.5) * 70;
+    }
+    particleGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+    const particleMat = new THREE.PointsMaterial({ color: 0xfde047, size: 0.28, transparent: true, opacity: 0.85 });
+    const particles = new THREE.Points(particleGeo, particleMat);
+    scene.add(particles);
+
+    // Sculpted Undulating Garden Terrain around Central Coordinate Plaza
+    const terrainGeo = new THREE.PlaneGeometry(180, 180, 64, 64);
+    terrainGeo.rotateX(-Math.PI / 2);
+    const tPos = terrainGeo.attributes.position;
+    for (let i = 0; i < tPos.count; i++) {
+      const vx = tPos.getX(i), vz = tPos.getZ(i);
+      const dist = Math.max(Math.abs(vx), Math.abs(vz));
+      let vy = -0.25;
+      if (dist > 26) {
+        const edge = Math.min(1, (dist - 26) / 16);
+        const hills = (Math.sin(vx * 0.08) * Math.cos(vz * 0.08) + 1.1) * 2.8 + (dist > 55 ? (dist - 55) * 0.22 : 0);
+        // Keep path to north pavilion flat
+        const isNorthPath = Math.abs(vx) < 5 && vz < -24 && vz > -42;
+        vy = isNorthPath ? 0.1 : -0.15 + edge * hills;
+      }
+      tPos.setY(i, vy);
+    }
+    terrainGeo.computeVertexNormals();
+    const terrainMat = new THREE.MeshStandardMaterial({ map: grassTex, color: 0x84cc16, roughness: 0.94, flatShading: true });
+    const terrainMesh = new THREE.Mesh(terrainGeo, terrainMat);
+    terrainMesh.receiveShadow = true;
+    scene.add(terrainMesh);
+
+    // Central Stone Coordinate Plaza
+    const plazaMat = new THREE.MeshStandardMaterial({ map: stoneTileTex, color: 0xcbd5e1, roughness: 0.8 });
+    const ground = new THREE.Mesh(new THREE.BoxGeometry(54, 0.24, 54), plazaMat);
+    ground.position.y = -0.1;
+    ground.receiveShadow = true;
+    scene.add(ground);
+
+    const rimMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.72 });
+    const plasterMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.65 });
+    [[0,-27.3,55.2,0.7],[0,27.3,55.2,0.7],[-27.3,0,0.7,55.2],[27.3,0,0.7,55.2]].forEach(([rx,rz,rw,rd]) => {
+      const rim = new THREE.Mesh(new THREE.BoxGeometry(rw, 0.42, rd), rimMat);
+      rim.position.set(rx, 0.1, rz);
+      rim.receiveShadow = true;
+      scene.add(rim);
+    });
+
+    // Classical Arched Colonnade Perimeter (Grand Architectural Scale)
+    const colonnadeGrp = new THREE.Group();
+    function addArchBay(x, z, rotY, hasSconce) {
+      const bay = new THREE.Group();
+      bay.position.set(x, 0.25, z); bay.rotation.y = rotY;
+      [-2.2, 2.2].forEach(px => {
+        const col = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 3.8, 10), plasterMat);
+        col.position.set(px, 1.9, 0); col.castShadow = true; col.receiveShadow = true;
+        const base = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.35, 0.75), rimMat);
+        base.position.set(px, 0.18, 0);
+        bay.add(col, base);
+      });
+      const lintel = new THREE.Mesh(new THREE.BoxGeometry(5.1, 0.55, 0.72), plasterMat);
+      lintel.position.set(0, 4.05, 0); lintel.castShadow = true;
+      const arch = new THREE.Mesh(new THREE.TorusGeometry(1.95, 0.22, 8, 16, Math.PI), plasterMat);
+      arch.position.set(0, 2.1, 0); arch.castShadow = true;
+      const wall = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.85, 0.35), rimMat);
+      wall.position.set(0, 0.42, 0); wall.receiveShadow = true;
+      bay.add(lintel, arch, wall);
+      if (hasSconce) {
+        const sconce = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 8), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+        sconce.position.set(0, 2.75, 0.38);
+        bay.add(sconce);
+      }
+      colonnadeGrp.add(bay);
+    }
+    for (let i = -2; i <= 2; i++) {
+      addArchBay(-27.3, i * 8.8, Math.PI / 2, i % 2 === 0);
+      addArchBay(27.3, i * 8.8, -Math.PI / 2, i % 2 === 0);
+      if (i !== 0) addArchBay(i * 8.8, 27.3, Math.PI, i % 2 === 0);
+    }
+    scene.add(colonnadeGrp);
+
+    // Distant Layered Mountain Horizon & Mossy Garden Boulders
+    const mountainMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.95, flatShading: true });
+    for (let m = 0; m < 18; m++) {
+      const ang = (m / 18) * Math.PI * 2;
+      const dist = 76 + (m % 3) * 10;
+      const mh = 18 + (m * 7 % 14);
+      const mr = 14 + (m * 5 % 8);
+      const mGeo = new THREE.ConeGeometry(mr, mh, 7);
+      const peak = new THREE.Mesh(mGeo, mountainMat);
+      peak.position.set(Math.cos(ang) * dist, mh * 0.42 - 1.5, Math.sin(ang) * dist);
+      peak.rotation.y = m * 0.9;
+      scene.add(peak);
+    }
+
+    const rockMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.88, flatShading: true });
+    function addGardenRock(x, z, sx, sy, sz, rot = 0) {
+      const rGeo = new THREE.IcosahedronGeometry(1.0, 1);
+      const rPos = rGeo.attributes.position;
+      for (let i = 0; i < rPos.count; i++) {
+        const vx = rPos.getX(i), vy = rPos.getY(i), vz = rPos.getZ(i);
+        const n = 0.85 + 0.25 * Math.sin(vx * 3.1 + vz * 2.7);
+        rPos.setXYZ(i, vx * n, vy * n, vz * n);
+      }
+      rGeo.computeVertexNormals();
+      const rock = new THREE.Mesh(rGeo, rockMat);
+      rock.scale.set(sx, sy, sz);
+      rock.position.set(x, sy * 0.42, z);
+      rock.rotation.y = rot;
+      rock.castShadow = true; rock.receiveShadow = true;
+      scene.add(rock);
+    }
+    [[-29,-24,1.6,0.9,1.3,0.4],[29,-22,1.8,1.0,1.4,1.1],[-31,11,1.5,0.85,1.2,2.0],[31,16,1.7,0.95,1.5,0.8],[-7.2,-30,1.4,0.8,1.1,0.3],[7.2,-30,1.3,0.75,1.2,1.5]].forEach(args => addGardenRock(...args));
+
+    // Terraced Stone Staircase & Side Cheek Walls leading to North Pavilion
+    const stairGroup = new THREE.Group();
+    for (let s = 0; s < 6; s++) {
+      const step = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.22, 1.15), rimMat);
+      step.position.set(0, 0.11 + s * 0.22, -28.0 - s * 1.1);
+      step.receiveShadow = true; step.castShadow = true;
+      stairGroup.add(step);
+    }
+    [-3.7, 3.7].forEach((wx) => {
+      const wall = new THREE.Mesh(new THREE.BoxGeometry(0.55, 1.45, 7.2), rimMat);
+      wall.position.set(wx, 0.72, -31.0);
+      wall.rotation.x = -0.18;
+      wall.castShadow = true; wall.receiveShadow = true;
+      stairGroup.add(wall);
+    });
+    scene.add(stairGroup);
+
+    // Sculpted Japanese Timber Pavilion (Kidan + Soseki + Columns + Double-Tier Curved Pagoda Roof + Hanging Chochin)
+    const pavilionGroup = new THREE.Group();
+    pavilionGroup.position.set(0, 1.25, -38.0);
+    const woodMat = new THREE.MeshStandardMaterial({ color: 0x7c2d12, roughness: 0.68 });
+    const darkWoodMat = new THREE.MeshStandardMaterial({ color: 0x451a03, roughness: 0.75 });
+    const roofMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.55, side: THREE.DoubleSide });
+    const goldMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.35, metalness: 0.6 });
+
+    // Raised stone foundation & wooden deck
+    const kidan = new THREE.Mesh(new THREE.BoxGeometry(11.4, 0.55, 8.4), rimMat);
+    kidan.position.y = -0.1; kidan.receiveShadow = true; kidan.castShadow = true;
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(10.4, 0.22, 7.4), darkWoodMat);
+    deck.position.y = 0.28; deck.receiveShadow = true;
+    pavilionGroup.add(kidan, deck);
+
+    // Timber railings on left, right, and back
+    [[-4.9, 0, 0.16, 6.8], [4.9, 0, 0.16, 6.8], [0, -3.4, 9.8, 0.16]].forEach(([rx, rz, rw, rd]) => {
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(rw, 0.12, rd), woodMat);
+      rail.position.set(rx, 1.05, rz);
+      pavilionGroup.add(rail);
+    });
+
+    // 4 Columns on carved stone plinths + top crossbeams
+    [[-3.9,-2.4],[3.9,-2.4],[-3.9,2.4],[3.9,2.4]].forEach(([px, pz]) => {
+      const plinth = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.4, 0.28, 8), rimMat);
+      plinth.position.set(px, 0.52, pz);
+      const col = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.24, 4.2, 12), woodMat);
+      col.position.set(px, 2.7, pz); col.castShadow = true;
+      pavilionGroup.add(plinth, col);
+    });
+    // Perimeter eaves tie beams
+    [[0, 2.4, 8.6, 0.22, 0.24], [0, -2.4, 8.6, 0.22, 0.24], [-3.9, 0, 0.24, 0.22, 5.6], [3.9, 0, 0.24, 0.22, 5.6]].forEach(([bx, bz, bw, bh, bd]) => {
+      const beam = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, bd), darkWoodMat);
+      beam.position.set(bx, 4.55, bz); beam.castShadow = true;
+      pavilionGroup.add(beam);
+    });
+
+    // Curved upturned Pagoda Roof via LatheGeometry
+    const roofProfile = [];
+    for (let i = 0; i <= 10; i++) {
+      const t = i / 10;
+      const r = t * 6.8;
+      const y = 2.4 * Math.pow(1 - t, 1.55) + 0.35 * Math.pow(t, 3);
+      roofProfile.push(new THREE.Vector2(r, y));
+    }
+    const lowerRoof = new THREE.Mesh(new THREE.LatheGeometry(roofProfile, 4), roofMat);
+    lowerRoof.position.y = 4.6; lowerRoof.rotation.y = Math.PI / 4; lowerRoof.castShadow = true;
+
+    const upperRoof = new THREE.Mesh(new THREE.LatheGeometry(roofProfile.map(p => new THREE.Vector2(p.x * 0.58, p.y * 0.65)), 4), roofMat);
+    upperRoof.position.y = 6.2; upperRoof.rotation.y = Math.PI / 4; upperRoof.castShadow = true;
+
+    const finialBase = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.36, 0.35, 8), goldMat);
+    finialBase.position.y = 7.85;
+    const finialOrb = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 12), goldMat);
+    finialOrb.position.y = 8.2;
+    const finialSpire = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.5, 8), goldMat);
+    finialSpire.position.y = 8.55;
+    pavilionGroup.add(lowerRoof, upperRoof, finialBase, finialOrb, finialSpire);
+
+    // Hanging Paper Lanterns (Chochin) under front eaves
+    const warmLight = new THREE.PointLight(0xfbbf24, 2.2, 24);
+    warmLight.position.set(0, 3.7, 1.5);
+    pavilionGroup.add(warmLight);
+
+    const chochinProfile = [
+      new THREE.Vector2(0.01, -0.45), new THREE.Vector2(0.22, -0.4),
+      new THREE.Vector2(0.38, -0.2), new THREE.Vector2(0.42, 0),
+      new THREE.Vector2(0.38, 0.2), new THREE.Vector2(0.22, 0.4),
+      new THREE.Vector2(0.01, 0.45)
+    ];
+    const chochinGeo = new THREE.LatheGeometry(chochinProfile, 14);
+    const chochinMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+    [-2.5, 2.5].forEach((lx) => {
+      const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.6, 6), darkWoodMat);
+      cord.position.set(lx, 4.45, 2.5);
+      const body = new THREE.Mesh(chochinGeo, chochinMat);
+      body.position.set(lx, 3.85, 2.5);
+      const capTop = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.08, 12), darkWoodMat);
+      capTop.position.set(lx, 4.28, 2.5);
+      const capBot = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.08, 12), darkWoodMat);
+      capBot.position.set(lx, 3.42, 2.5);
+      pavilionGroup.add(cord, body, capTop, capBot);
+    });
+    scene.add(pavilionGroup);
+
+    // Sculpted Multi-Branch Japanese Garden Pine Trees (CatmullRomCurve3 + TubeGeometry + Cloud Foliage Pads)
+    const leafMat1 = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.85, flatShading: true });
+    const leafMat2 = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.82, flatShading: true });
+    const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5c2d16, roughness: 0.92 });
+
+    const treeNodes = [];
+    function addPineTree(x, z, s = 1, rotY = 0) {
+      const g = new THREE.Group();
+      g.position.set(x, 0.35, z);
+      g.rotation.y = rotY;
+
+      // S-curved gnarled main trunk
+      const trunkCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0, 0, 0),
+        new THREE.Vector3(0.28 * s, 1.1 * s, 0.12 * s),
+        new THREE.Vector3(-0.22 * s, 2.3 * s, -0.1 * s),
+        new THREE.Vector3(0.08 * s, 3.4 * s, 0.05 * s)
+      ]);
+      const trunkGeo = new THREE.TubeGeometry(trunkCurve, 12, 0.26 * s, 7, false);
+      const tPos = trunkGeo.attributes.position;
+      for (let i = 0; i < tPos.count; i++) {
+        const y = tPos.getY(i);
+        const taper = Math.max(0.38, 1.0 - (y / (3.8 * s)) * 0.62);
+        tPos.setX(i, tPos.getX(i) * (0.4 + 0.6 * taper));
+        tPos.setZ(i, tPos.getZ(i) * (0.4 + 0.6 * taper));
+      }
+      trunkGeo.computeVertexNormals();
+      const trunk = new THREE.Mesh(trunkGeo, trunkMat);
+      trunk.castShadow = true;
+      g.add(trunk);
+
+      // Branches + cloud-pruned foliage pads
+      const branches = [
+        { pts: [[0.15, 1.6, 0.05], [0.85, 2.0, 0.45], [1.45, 2.15, 0.6]], pad: [1.5, 2.25, 0.6, 1.15] },
+        { pts: [[-0.12, 2.1, -0.05], [-0.9, 2.45, -0.35], [-1.5, 2.6, -0.45]], pad: [-1.55, 2.7, -0.45, 1.1] },
+        { pts: [[0.0, 2.7, 0.0], [0.4, 3.1, -0.65], [0.75, 3.25, -0.95]], pad: [0.8, 3.35, -0.95, 0.95] },
+        { pts: [[0.08, 3.3, 0.05], [0.05, 3.7, 0.1]], pad: [0.05, 3.85, 0.1, 1.35] }
+      ];
+      branches.forEach((b, idx) => {
+        const bCurve = new THREE.CatmullRomCurve3(b.pts.map(p => new THREE.Vector3(p[0]*s, p[1]*s, p[2]*s)));
+        const bMesh = new THREE.Mesh(new THREE.TubeGeometry(bCurve, 6, 0.09 * s, 5, false), trunkMat);
+        bMesh.castShadow = true;
+        g.add(bMesh);
+
+        const [px, py, pz, pr] = b.pad;
+        [[0, 0, 0, 1.0], [0.38, -0.08, 0.22, 0.72], [-0.35, -0.06, -0.2, 0.75]].forEach(([ox, oy, oz, os], subIdx) => {
+          const pad = new THREE.Mesh(new THREE.IcosahedronGeometry(pr * os * s, 1), (idx + subIdx) % 2 === 0 ? leafMat1 : leafMat2);
+          pad.scale.set(1.35, 0.52, 1.25);
+          pad.position.set((px + ox * pr) * s, (py + oy * pr) * s, (pz + oz * pr) * s);
+          pad.castShadow = true; pad.receiveShadow = true;
+          g.add(pad);
+        });
+      });
+
+      scene.add(g);
+      treeNodes.push({ group: g, scale: s });
+    }
+    [[-31,-26,1.35,0.3],[-34,-10,1.15,1.2],[-32,8,1.4,2.1],[-30,24,1.2,0.8],[31,-24,1.3,1.7],[35,-6,1.25,2.8],[32,14,1.4,0.5],[29,28,1.15,1.9],[-18,-32,1.25,0.9],[18,-32,1.25,2.4],[-16,32,1.2,1.4],[18,32,1.2,0.2]].forEach(([x,z,s,r]) => addPineTree(x,z,s,r));
+
+    // Authentic 6-Part Proportioned Japanese Stone Lanterns (Toro)
+    const lanternGlowMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+    const lanternNodes = [];
+    const kasaProfile = [
+      new THREE.Vector2(0.72, 0), new THREE.Vector2(0.55, 0.12),
+      new THREE.Vector2(0.28, 0.34), new THREE.Vector2(0.12, 0.44),
+      new THREE.Vector2(0.01, 0.5)
+    ];
+    const kasaGeo = new THREE.LatheGeometry(kasaProfile, 6);
+
+    [[-15,-15],[15,-15],[-15,15],[15,15],[-4.8,-27.2],[4.8,-27.2]].forEach(([lx, lz]) => {
+      const lg = new THREE.Group();
+      lg.position.set(lx, 0.05, lz);
+      const base = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.52, 0.24, 6), rimMat); base.position.y = 0.12;
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.19, 1.05, 8), rimMat); shaft.position.y = 0.76; shaft.castShadow = true;
+      const chudai = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.24, 0.22, 6), rimMat); chudai.position.y = 1.38;
+      const fireCore = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.38, 6), lanternGlowMat); fireCore.position.y = 1.66;
+      for (let p = 0; p < 4; p++) {
+        const pa = (p / 4) * Math.PI * 2 + Math.PI / 4;
+        const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.42, 0.07), rimMat);
+        pillar.position.set(Math.cos(pa) * 0.27, 1.66, Math.sin(pa) * 0.27);
+        lg.add(pillar);
+      }
+      const kasa = new THREE.Mesh(kasaGeo, rimMat); kasa.position.y = 1.84; kasa.castShadow = true;
+      const hoju = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 8), rimMat); hoju.position.y = 2.38;
+      lg.add(base, shaft, chudai, fireCore, kasa, hoju);
+      scene.add(lg);
+      lanternNodes.push(lg);
+    });
+
+    // Coordinate Grid & Glowing Axes
+    const UNIT = 2.0;
+    const gridHelper = new THREE.GridHelper(52, 26, 0x38bdf8, 0x334155);
+    gridHelper.position.y = 0.04;
+    scene.add(gridHelper);
+
+    function makeAxis(color, from, to) {
+      const mat = new THREE.MeshBasicMaterial({ color });
+      const dir = new THREE.Vector3().subVectors(to, from);
+      const mesh = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, dir.length(), 8), mat);
+      mesh.position.copy(from).add(to).multiplyScalar(0.5);
+      mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+      scene.add(mesh);
+    }
+    makeAxis(0x38bdf8, new THREE.Vector3(-26, 0.07, 0), new THREE.Vector3(26, 0.07, 0));
+    makeAxis(0x34d399, new THREE.Vector3(0, 0.07, 26), new THREE.Vector3(0, 0.07, -26));
+
+    function makeAxisLabel(text, x, z, color) {
+      const c = document.createElement('canvas'); c.width = 128; c.height = 64;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = color; ctx.font = 'bold 38px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(text, 64, 32);
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true }));
+      sp.position.set(x, 0.85, z); sp.scale.set(2.4, 1.2, 1);
+      scene.add(sp);
+    }
+    makeAxisLabel('+X', 25, 0, '#38bdf8');
+    makeAxisLabel('-X', -25, 0, '#38bdf8');
+    makeAxisLabel('+Y', 0, -25, '#34d399');
+    makeAxisLabel('-Y', 0, 25, '#34d399');
+
+    // Live 3D Dynamic Line on Ground Plane
+    const liveLineGroup = new THREE.Group();
+    scene.add(liveLineGroup);
+    const liveLineMesh = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.09, 0.09, 44, 8),
+      new THREE.MeshBasicMaterial({ color: 0xfbbf24 })
+    );
+    liveLineMesh.position.y = 0.15;
+    liveLineGroup.add(liveLineMesh);
+
+    const anchorDot = new THREE.Mesh(
+      new THREE.SphereGeometry(0.36, 16, 16),
+      new THREE.MeshBasicMaterial({ color: 0xf97316 })
+    );
+    anchorDot.position.y = 0.36;
+    liveLineGroup.add(anchorDot);
+
+    function update3DLiveLine() {
+      let A = 1, B = -2, C = 0;
+      if (state.activeStation === 1) {
+        const a = state.s2.a, b = state.s2.b;
+        if (a !== 0 && b !== 0) { A = b; B = a; C = -a * b; }
+        else if (a !== 0) { A = 1; B = 0; C = -a; }
+        else if (b !== 0) { A = 0; B = 1; C = -b; }
+        else { A = 1; B = -1; C = 0; }
+        anchorDot.position.set(a * UNIT, 0.36, 0);
+      } else if (state.activeStation === 2) {
+        A = state.s3.a; B = state.s3.b; C = state.s3.c;
+        anchorDot.position.set(0, -5, 0);
+      } else {
+        if (state.s1.isVertical) { A = 1; B = 0; C = -state.s1.x0; }
+        else { A = state.s1.m; B = -1; C = state.s1.y0 - state.s1.m * state.s1.x0; }
+        anchorDot.position.set(state.s1.x0 * UNIT, 0.36, -state.s1.y0 * UNIT);
+      }
+
+      if (A === 0 && B === 0) { liveLineMesh.visible = false; return; }
+      liveLineMesh.visible = true;
+      let p1, p2;
+      if (Math.abs(B) >= Math.abs(A)) {
+        const x1 = -12, y1 = (-A * x1 - C) / B;
+        const x2 = 12, y2 = (-A * x2 - C) / B;
+        p1 = new THREE.Vector3(x1 * UNIT, 0.15, -y1 * UNIT);
+        p2 = new THREE.Vector3(x2 * UNIT, 0.15, -y2 * UNIT);
+      } else {
+        const y1 = -12, x1 = (-B * y1 - C) / A;
+        const y2 = 12, x2 = (-B * y2 - C) / A;
+        p1 = new THREE.Vector3(x1 * UNIT, 0.15, -y1 * UNIT);
+        p2 = new THREE.Vector3(x2 * UNIT, 0.15, -y2 * UNIT);
+      }
+      const dir = new THREE.Vector3().subVectors(p2, p1);
+      liveLineMesh.scale.set(1, dir.length() / 44, 1);
+      liveLineMesh.position.copy(p1).add(p2).multiplyScalar(0.5);
+      liveLineMesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+    }
+
+    // Multi-tiered Hexagonal Station Platforms
+    const stations = [
+      { id: 0, name: '1. 點斜式與鉛直線', x: -10, z: -8, color: 0x38bdf8 },
+      { id: 1, name: '2. 截距與截距式', x: 10, z: -8, color: 0x34d399 },
+      { id: 2, name: '3. 一般式與比較', x: 10, z: 9, color: 0xa78bfa },
+      { id: 3, name: '4. 即時作答與題庫', x: -10, z: 9, color: 0xfbbf24 }
+    ];
+
+    const stationMeshes = [];
+    function createLabelSprite(text, colorHex) {
+      const c = document.createElement('canvas'); c.width = 512; c.height = 128;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+      ctx.beginPath(); ctx.roundRect(16, 20, 480, 88, 24); ctx.fill();
+      ctx.lineWidth = 4; ctx.strokeStyle = '#' + colorHex.toString(16).padStart(6, '0'); ctx.stroke();
+      ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 34px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(text, 256, 64);
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true }));
+      sp.scale.set(6.8, 1.7, 1);
+      return sp;
+    }
+
+    stations.forEach((st) => {
+      const grp = new THREE.Group();
+      grp.position.set(st.x, 0, st.z);
+
+      const tier1 = new THREE.Mesh(new THREE.CylinderGeometry(2.85, 3.15, 0.24, 6), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.45, metalness: 0.3 }));
+      tier1.position.y = 0.12; tier1.receiveShadow = true; grp.add(tier1);
+
+      const neonRim = new THREE.Mesh(new THREE.CylinderGeometry(2.45, 2.55, 0.1, 6), new THREE.MeshBasicMaterial({ color: st.color }));
+      neonRim.position.y = 0.26; grp.add(neonRim);
+
+      const tier2 = new THREE.Mesh(new THREE.CylinderGeometry(2.15, 2.3, 0.18, 6), new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.4, metalness: 0.4 }));
+      tier2.position.y = 0.36; tier2.receiveShadow = true; grp.add(tier2);
+
+      const innerRing = new THREE.Mesh(new THREE.RingGeometry(1.4, 1.58, 6), new THREE.MeshBasicMaterial({ color: st.color, side: THREE.DoubleSide }));
+      innerRing.rotation.x = -Math.PI / 2; innerRing.position.y = 0.46; grp.add(innerRing);
+
+      const beam = new THREE.Mesh(new THREE.CylinderGeometry(1.65, 2.05, 4.2, 6, 1, true), new THREE.MeshBasicMaterial({ color: st.color, transparent: true, opacity: 0.13, side: THREE.DoubleSide }));
+      beam.position.y = 2.55; grp.add(beam);
+
+      const crystal = new THREE.Group();
+      crystal.position.y = 2.1;
+      const coreGem = new THREE.Mesh(new THREE.OctahedronGeometry(0.55, 0), new THREE.MeshBasicMaterial({ color: st.color }));
+      const orbitRing = new THREE.Mesh(new THREE.TorusGeometry(0.85, 0.04, 8, 24), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+      orbitRing.rotation.x = Math.PI / 3;
+      crystal.add(coreGem, orbitRing);
+      grp.add(crystal);
+
+      const label = createLabelSprite(st.name, st.color);
+      label.position.y = 3.7; grp.add(label);
+
+      grp.userData = { stationId: st.id, crystal };
+      scene.add(grp);
+      stationMeshes.push(grp);
+    });
+
+    // Detailed Animated 3D Avatars
+    const avatarGroup = new THREE.Group();
+    scene.add(avatarGroup);
+    let avatarLimbs = { leftLeg: null, rightLeg: null, leftArm: null, rightArm: null };
+
+    function buildAvatar(type) {
+      while (avatarGroup.children.length) avatarGroup.remove(avatarGroup.children[0]);
+      avatarLimbs = { leftLeg: null, rightLeg: null, leftArm: null, rightArm: null };
+
+      if (type === 2) {
+        // Sculpted Shiba Inu Assistant (0.95m tall, natural canine proportions)
+        const fur = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.75 });
+        const cream = new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.8 });
+        const darkMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.4 });
+        const collarMat = new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.5 });
+
+        const body = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.28, 0.78, 12), fur);
+        body.rotation.x = Math.PI / 2; body.position.set(0, 0.52, 0); body.castShadow = true;
+        const chest = new THREE.Mesh(new THREE.SphereGeometry(0.27, 12, 12), cream);
+        chest.position.set(0, 0.52, 0.32);
+        const collar = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.045, 8, 16), collarMat);
+        collar.rotation.x = Math.PI / 2.3; collar.position.set(0, 0.68, 0.34);
+
+        const headGrp = new THREE.Group();
+        headGrp.position.set(0, 0.86, 0.42);
+        const cranium = new THREE.Mesh(new THREE.SphereGeometry(0.25, 14, 14), fur); cranium.castShadow = true;
+        const cheeks = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 12), cream); cheeks.position.set(0, -0.05, 0.06); cheeks.scale.set(1.05, 0.8, 0.9);
+        const snout = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.13, 0.2, 10), cream);
+        snout.rotation.x = Math.PI / 2; snout.position.set(0, -0.06, 0.24);
+        const nose = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 8), darkMat); nose.position.set(0, -0.03, 0.34);
+        [-0.1, 0.1].forEach(ex => {
+          const eye = new THREE.Mesh(new THREE.SphereGeometry(0.032, 8, 8), darkMat);
+          eye.position.set(ex, 0.05, 0.21); headGrp.add(eye);
+          const ear = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.22, 4), fur);
+          ear.position.set(ex * 1.4, 0.24, -0.02); ear.rotation.z = ex < 0 ? 0.2 : -0.2; headGrp.add(ear);
+        });
+        headGrp.add(cranium, cheeks, snout, nose);
+
+        const tail = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.055, 8, 12, Math.PI * 1.3), cream);
+        tail.position.set(0, 0.72, -0.44); tail.rotation.y = Math.PI / 2;
+
+        function makeDogLeg(x, z) {
+          const pivot = new THREE.Group(); pivot.position.set(x, 0.4, z);
+          const upper = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.06, 0.32, 8), fur); upper.position.y = -0.16; upper.castShadow = true;
+          const paw = new THREE.Mesh(new THREE.SphereGeometry(0.065, 8, 8), cream); paw.scale.set(1, 0.7, 1.3); paw.position.set(0, -0.34, 0.03);
+          pivot.add(upper, paw);
+          return pivot;
+        }
+        const l1 = makeDogLeg(-0.16, 0.26), l2 = makeDogLeg(0.16, 0.26), l3 = makeDogLeg(-0.16, -0.26), l4 = makeDogLeg(0.16, -0.26);
+        avatarGroup.add(body, chest, collar, headGrp, tail, l1, l2, l3, l4);
+        avatarLimbs = { leftLeg: l1, rightLeg: l2, leftArm: l4, rightArm: l3 };
+        return;
+      }
+
+      // Stylized Proportioned Student (Total height ~1.72m, ~1:5.5 head-to-body ratio)
+      const isGirl = (type === 1);
+      const skinMat = new THREE.MeshStandardMaterial({ color: 0xfde2c4, roughness: 0.72 });
+      const shirtMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.65 });
+      const vestMat = new THREE.MeshStandardMaterial({ color: isGirl ? 0x3b82f6 : 0x1e293b, roughness: 0.7 });
+      const pantsMat = new THREE.MeshStandardMaterial({ color: isGirl ? 0x1d4ed8 : 0x334155, roughness: 0.75 });
+      const hairMat = new THREE.MeshStandardMaterial({ color: isGirl ? 0x451a03 : 0x18181b, roughness: 0.65 });
+      const shoeMat = new THREE.MeshStandardMaterial({ color: isGirl ? 0xf43f5e : 0x0f172a, roughness: 0.6 });
+      const packMat = new THREE.MeshStandardMaterial({ color: isGirl ? 0xf59e0b : 0x2563eb, roughness: 0.65 });
+      const eyeMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.3 });
+
+      // Hip & Torso (y: 0.72 to 1.24)
+      const pelvis = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.18, 0.16, 12), pantsMat);
+      pelvis.position.y = 0.76;
+      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.16, 0.44, 12), shirtMat);
+      torso.scale.set(1.15, 1, 0.76); torso.position.y = 1.02; torso.castShadow = true;
+      const vest = new THREE.Mesh(new THREE.CylinderGeometry(0.198, 0.168, 0.36, 12), vestMat);
+      vest.scale.set(1.15, 1, 0.78); vest.position.y = 1.01;
+      const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.075, 0.12, 10), skinMat);
+      neck.position.y = 1.27;
+      avatarGroup.add(pelvis, torso, vest, neck);
+
+      if (isGirl) {
+        const skirt = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.28, 0.28, 14), pantsMat);
+        skirt.position.y = 0.70; skirt.castShadow = true;
+        const ribbon = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.08, 0.04), new THREE.MeshStandardMaterial({ color: 0xf43f5e }));
+        ribbon.position.set(0, 1.18, 0.15);
+        avatarGroup.add(skirt, ribbon);
+      } else {
+        const tie = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.22, 0.03), new THREE.MeshStandardMaterial({ color: 0x0ea5e9 }));
+        tie.position.set(0, 1.08, 0.15);
+        avatarGroup.add(tie);
+      }
+
+      // Detailed Backpack with Flap, Pocket & Shoulder Straps
+      const packGrp = new THREE.Group();
+      packGrp.position.set(0, 1.02, -0.19);
+      const packBody = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.38, 0.15), packMat); packBody.castShadow = true;
+      const packPocket = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.16, 0.06), vestMat); packPocket.position.set(0, -0.08, -0.09);
+      packGrp.add(packBody, packPocket);
+      [-0.1, 0.1].forEach(sx => {
+        const strap = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.34, 0.18), vestMat);
+        strap.position.set(sx, 0.03, 0.1);
+        packGrp.add(strap);
+      });
+      avatarGroup.add(packGrp);
+
+      // Sculpted Head & Layered Hair (y: 1.32 to 1.72)
+      const headGrp = new THREE.Group();
+      headGrp.position.y = 1.49;
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.20, 18, 18), skinMat);
+      head.scale.set(0.95, 1.04, 0.96); head.castShadow = true;
+      const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.212, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.62), hairMat);
+      hairCap.position.y = 0.02; hairCap.rotation.x = -0.15;
+      const backHair = new THREE.Mesh(new THREE.SphereGeometry(0.21, 14, 14), hairMat);
+      backHair.scale.set(1.0, 1.08, 0.72); backHair.position.set(0, -0.02, -0.07);
+      headGrp.add(head, hairCap, backHair);
+
+      // Eyes & Hair Bangs
+      [-0.07, 0.07].forEach(ex => {
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.024, 8, 8), eyeMat);
+        eye.position.set(ex, -0.01, 0.185);
+        headGrp.add(eye);
+      });
+      const bangs = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.07, 0.09), hairMat);
+      bangs.position.set(0, 0.12, 0.15); bangs.rotation.x = 0.25;
+      headGrp.add(bangs);
+      if (isGirl) {
+        [-0.21, 0.21].forEach(tx => {
+          const tail = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.07, 0.32, 8), hairMat);
+          tail.position.set(tx, -0.06, -0.05); tail.rotation.z = tx < 0 ? 0.22 : -0.22;
+          headGrp.add(tail);
+        });
+      }
+      avatarGroup.add(headGrp);
+
+      // Hip-Pivoted Tapered Legs + Sneakers (y: 0 to 0.72)
+      function makeLeg(x) {
+        const pivot = new THREE.Group();
+        pivot.position.set(x, 0.70, 0);
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.082, 0.062, 0.58, 10), isGirl ? skinMat : pantsMat);
+        leg.position.y = -0.29; leg.castShadow = true;
+        const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.10, 0.22), shoeMat);
+        shoe.position.set(0, -0.63, 0.04); shoe.castShadow = true;
+        const sole = new THREE.Mesh(new THREE.BoxGeometry(0.135, 0.03, 0.23), shirtMat);
+        sole.position.set(0, -0.68, 0.04);
+        pivot.add(leg, shoe, sole);
+        return pivot;
+      }
+      const leftLeg = makeLeg(-0.11);
+      const rightLeg = makeLeg(0.11);
+
+      // Shoulder-Pivoted Tapered Arms + Hands
+      function makeArm(x) {
+        const pivot = new THREE.Group();
+        pivot.position.set(x, 1.18, 0);
+        const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.06, 0.16, 8), shirtMat);
+        sleeve.position.y = -0.07;
+        const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.042, 0.36, 8), skinMat);
+        arm.position.y = -0.30; arm.castShadow = true;
+        const hand = new THREE.Mesh(new THREE.SphereGeometry(0.048, 8, 8), skinMat);
+        hand.position.y = -0.49;
+        pivot.add(sleeve, arm, hand);
+        return pivot;
+      }
+      const leftArm = makeArm(-0.26);
+      const rightArm = makeArm(0.26);
+
+      avatarGroup.add(leftLeg, rightLeg, leftArm, rightArm);
+      avatarLimbs = { leftLeg, rightLeg, leftArm, rightArm };
+    }
+    let avatarMixer = null, avatarWalkAction = null, avatarIdleAction = null, customAvatarGltf = null;
+    const glbStatus = {
+      'avatar.glb': 'fallback',
+      'tree.glb': 'fallback',
+      'lantern.glb': 'fallback',
+      'pavilion.glb': 'fallback'
+    };
+
+    function renderGlbStatus() {
+      const el = document.getElementById('glbStatusList');
+      if (!el) return;
+      const labels = {
+        'avatar.glb': '主角 (avatar.glb)',
+        'tree.glb': '松樹 (tree.glb)',
+        'lantern.glb': '石燈籠 (lantern.glb)',
+        'pavilion.glb': '涼亭 (pavilion.glb)'
+      };
+      el.innerHTML = Object.keys(glbStatus).map(k => {
+        const ok = glbStatus[k] === 'loaded';
+        return `<div class="px-2.5 py-1.5 rounded-lg bg-slate-900/80 border border-white/10 flex items-center justify-between gap-1">
+          <span class="truncate text-slate-200">${labels[k]}</span>
+          <span class="shrink-0 font-semibold ${ok ? 'text-emerald-400' : 'text-amber-300'}">${ok ? '已載入' : '內建'}</span>
+        </div>`;
+      }).join('');
+    }
+    renderGlbStatus();
+
+    function normalizeGlbModel(model, targetHeight) {
+      model.updateMatrixWorld(true);
+      const box = new THREE.Box3().setFromObject(model);
+      const size = new THREE.Vector3();
+      box.getSize(size);
+      const h = size.y > 0.001 ? size.y : 1;
+      const scale = targetHeight / h;
+      model.scale.multiplyScalar(scale);
+      model.updateMatrixWorld(true);
+      const box2 = new THREE.Box3().setFromObject(model);
+      const center = new THREE.Vector3();
+      box2.getCenter(center);
+      model.position.x -= center.x;
+      model.position.z -= center.z;
+      model.position.y -= box2.min.y;
+      model.traverse((node) => {
+        if (node.isMesh) { node.castShadow = true; node.receiveShadow = true; }
+      });
+      return model;
+    }
+
+    function applyCustomAvatar() {
+      if (!customAvatarGltf) return false;
+      while (avatarGroup.children.length) avatarGroup.remove(avatarGroup.children[0]);
+      avatarLimbs = { leftLeg: null, rightLeg: null, leftArm: null, rightArm: null };
+      const model = normalizeGlbModel(customAvatarGltf.scene.clone(), 2.0);
+      avatarGroup.add(model);
+      avatarMixer = null; avatarWalkAction = null; avatarIdleAction = null;
+      if (customAvatarGltf.animations && customAvatarGltf.animations.length > 0) {
+        avatarMixer = new THREE.AnimationMixer(model);
+        const clips = customAvatarGltf.animations;
+        const walkClip = clips.find(c => /walk|run|move/i.test(c.name)) || clips[0];
+        const idleClip = clips.find(c => /idle|stand/i.test(c.name));
+        if (walkClip) {
+          avatarWalkAction = avatarMixer.clipAction(walkClip);
+          avatarWalkAction.play();
+          avatarWalkAction.paused = true;
+        }
+        if (idleClip && idleClip !== walkClip) {
+          avatarIdleAction = avatarMixer.clipAction(idleClip);
+          avatarIdleAction.play();
+        }
+      }
+      return true;
+    }
+
+    function applyGlbForSlot(slot, gltf) {
+      if (slot === 'avatar.glb') {
+        customAvatarGltf = gltf;
+        glbStatus['avatar.glb'] = 'loaded';
+        if (state.avatarIndex === 0) applyCustomAvatar();
+      } else if (slot === 'tree.glb') {
+        const baseTree = normalizeGlbModel(gltf.scene, 4.4);
+        treeNodes.forEach(({ group, scale }) => {
+          while (group.children.length) group.remove(group.children[0]);
+          const clone = baseTree.clone();
+          clone.scale.multiplyScalar(scale);
+          group.add(clone);
+        });
+        glbStatus['tree.glb'] = 'loaded';
+      } else if (slot === 'lantern.glb') {
+        const baseLantern = normalizeGlbModel(gltf.scene, 2.2);
+        lanternNodes.forEach((lg) => {
+          while (lg.children.length) lg.remove(lg.children[0]);
+          lg.add(baseLantern.clone());
+          const glow = new THREE.PointLight(0xfef08a, 0.7, 9);
+          glow.position.set(0, 1.5, 0);
+          lg.add(glow);
+        });
+        glbStatus['lantern.glb'] = 'loaded';
+      } else if (slot === 'pavilion.glb') {
+        const basePav = normalizeGlbModel(gltf.scene, 6.2);
+        while (pavilionGroup.children.length) pavilionGroup.remove(pavilionGroup.children[0]);
+        pavilionGroup.add(basePav, warmLight);
+        glbStatus['pavilion.glb'] = 'loaded';
+      }
+      renderGlbStatus();
+    }
+
+    function loadOptionalGlbModels() {
+      if (typeof THREE === 'undefined' || !THREE.GLTFLoader) return;
+      if (!/^https?:$/i.test(window.location.protocol)) return;
+      const loader = new THREE.GLTFLoader();
+      ['avatar.glb', 'tree.glb', 'lantern.glb', 'pavilion.glb'].forEach((slot) => {
+        try {
+          loader.load('./models/' + slot, (gltf) => applyGlbForSlot(slot, gltf), undefined, () => {});
+        } catch (e) {}
+      });
+    }
+
+    buildAvatar(0);
+    loadOptionalGlbModels();
+
+    const targetRing = new THREE.Mesh(
+      new THREE.RingGeometry(0.35, 0.55, 24),
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide })
+    );
+    targetRing.rotation.x = -Math.PI / 2; targetRing.position.y = 0.06; targetRing.visible = false;
+    scene.add(targetRing);
+
+    let targetPos = null;
+    const keys = {};
+    let camYaw = 0.25, camPitch = 0.46, isDragging = false;
+    let prevPointer = { x: 0, y: 0 }, pointerDownPos = { x: 0, y: 0 };
+
+    window.addEventListener('keydown', (e) => {
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+      keys[e.key.toLowerCase()] = true;
+      if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'w', 'a', 's', 'd'].includes(e.key.toLowerCase())) {
+        targetPos = null; targetRing.visible = false;
+      }
+    });
+    window.addEventListener('keyup', (e) => { keys[e.key.toLowerCase()] = false; });
+
+    const raycaster = new THREE.Raycaster(), mouse = new THREE.Vector2();
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+      isDragging = true; prevPointer = { x: e.clientX, y: e.clientY }; pointerDownPos = { x: e.clientX, y: e.clientY };
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!isDragging) return;
+      camYaw -= (e.clientX - prevPointer.x) * 0.005;
+      camPitch = Math.max(0.2, Math.min(1.25, camPitch + (e.clientY - prevPointer.y) * 0.004));
+      prevPointer = { x: e.clientX, y: e.clientY };
+    });
+    window.addEventListener('pointerup', (e) => {
+      if (!isDragging) return;
+      isDragging = false;
+      if (Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y) < 6) {
+        mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+        mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+        raycaster.setFromCamera(mouse, camera);
+
+        const stHits = raycaster.intersectObjects(stationMeshes, true);
+        if (stHits.length > 0) {
+          let obj = stHits[0].object;
+          while (obj && obj.userData.stationId === undefined) obj = obj.parent;
+          if (obj && obj.userData.stationId !== undefined) { walkToStation(obj.userData.stationId); return; }
+        }
+        const gHits = raycaster.intersectObject(ground);
+        if (gHits.length > 0) {
+          const pt = gHits[0].point;
+          targetPos = new THREE.Vector3(Math.max(-25, Math.min(25, pt.x)), 0, Math.max(-25, Math.min(25, pt.z)));
+          targetRing.position.set(targetPos.x, 0.06, targetPos.z); targetRing.visible = true;
+        }
+      }
+    });
+
+    function walkToStation(id) {
+      const st = stations[id];
+      targetPos = new THREE.Vector3(st.x, 0, st.z + 3.0);
+      targetRing.position.set(targetPos.x, 0.06, targetPos.z); targetRing.visible = true;
+      openStation(id);
+    }
+
+    const padState = { up: false, down: false, left: false, right: false };
+    [['padUp', 'up'], ['padDown', 'down'], ['padLeft', 'left'], ['padRight', 'right']].forEach(([id, k]) => {
+      const el = document.getElementById(id);
+      el.addEventListener('pointerdown', (e) => { e.stopPropagation(); padState[k] = true; targetPos = null; });
+      el.addEventListener('pointerup', () => { padState[k] = false; });
+      el.addEventListener('pointerleave', () => { padState[k] = false; });
+    });
+
+    function applyTheme() {
+      if (state.theme === 'morning') {
+        skyMat.map = morningSkyTex; skyMat.needsUpdate = true;
+        scene.fog = new THREE.FogExp2(0xfde68a, 0.0065);
+        terrainMat.color.setHex(0xa3e635);
+        plazaMat.color.setHex(0xcbd5e1);
+        ambientLight.intensity = 0.78;
+        dirLight.color.setHex(0xffedd5); dirLight.intensity = 1.3;
+        stars.visible = false;
+        particleMat.color.setHex(0xfef08a);
+        document.getElementById('themeIcon').textContent = '☀️';
+        document.getElementById('themeLabel').textContent = '早晨';
+      } else {
+        skyMat.map = nightSkyTex; skyMat.needsUpdate = true;
+        scene.fog = new THREE.FogExp2(0x090d1a, 0.01);
+        terrainMat.color.setHex(0x334155);
+        plazaMat.color.setHex(0x64748b);
+        ambientLight.intensity = 0.45;
+        dirLight.color.setHex(0x93c5fd); dirLight.intensity = 0.8;
+        stars.visible = true;
+        particleMat.color.setHex(0xfbbf24);
+        document.getElementById('themeIcon').textContent = '🌙';
+        document.getElementById('themeLabel').textContent = '夜晚星空';
+      }
+    }
+    applyTheme();
+
+    let clock = new THREE.Clock(), autoOpenedStation = null, stepTimer = 0;
+    const footsteps = [];
+    const stepGeo = new THREE.CircleGeometry(0.16, 10);
+    stepGeo.rotateX(-Math.PI / 2);
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
+
+      stationMeshes.forEach((grp, idx) => {
+        grp.userData.crystal.rotation.y = t * 1.2 + idx;
+        grp.userData.crystal.position.y = 2.1 + Math.sin(t * 2 + idx) * 0.18;
+      });
+      particles.rotation.y = t * 0.025;
+
+      const speed = 9.0 * dt;
+      let moveX = 0, moveZ = 0;
+      if (keys['w'] || keys['arrowup'] || padState.up) moveZ -= 1;
+      if (keys['s'] || keys['arrowdown'] || padState.down) moveZ += 1;
+      if (keys['a'] || keys['arrowleft'] || padState.left) moveX -= 1;
+      if (keys['d'] || keys['arrowright'] || padState.right) moveX += 1;
+
+      let isMoving = false;
+      if (moveX !== 0 || moveZ !== 0) {
+        isMoving = true;
+        const angle = Math.atan2(moveX, moveZ) + camYaw;
+        avatarGroup.position.x = Math.max(-25, Math.min(25, avatarGroup.position.x + Math.sin(angle) * speed));
+        avatarGroup.position.z = Math.max(-25, Math.min(25, avatarGroup.position.z + Math.cos(angle) * speed));
+        avatarGroup.rotation.y = angle;
+      } else if (targetPos) {
+        const diff = new THREE.Vector3().subVectors(targetPos, avatarGroup.position); diff.y = 0;
+        if (diff.length() < 0.25) { targetPos = null; targetRing.visible = false; }
+        else { isMoving = true; diff.normalize(); avatarGroup.position.addScaledVector(diff, speed); avatarGroup.rotation.y = Math.atan2(diff.x, diff.z); }
+      }
+
+      if (isMoving) {
+        stepTimer += dt;
+        if (stepTimer > 0.28) {
+          stepTimer = 0;
+          const fpMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.45 });
+          const fp = new THREE.Mesh(stepGeo, fpMat);
+          fp.position.set(avatarGroup.position.x, 0.055, avatarGroup.position.z);
+          scene.add(fp);
+          footsteps.push({ mesh: fp, life: 3.2 });
+        }
+      }
+      for (let i = footsteps.length - 1; i >= 0; i--) {
+        footsteps[i].life -= dt;
+        if (footsteps[i].life <= 0) {
+          scene.remove(footsteps[i].mesh);
+          footsteps[i].mesh.material.dispose();
+          footsteps.splice(i, 1);
+        } else {
+          footsteps[i].mesh.material.opacity = (footsteps[i].life / 3.2) * 0.45;
+        }
+      }
+
+      if (avatarMixer) {
+        avatarMixer.update(dt);
+        if (avatarWalkAction) {
+          avatarWalkAction.paused = !isMoving;
+          if (avatarIdleAction) avatarIdleAction.paused = isMoving;
+        }
+      } else if (avatarLimbs.leftLeg && avatarLimbs.rightLeg) {
+        const swing = isMoving ? Math.sin(t * 11) * 0.55 : 0;
+        avatarLimbs.leftLeg.rotation.x = swing; avatarLimbs.rightLeg.rotation.x = -swing;
+        if (avatarLimbs.leftArm) avatarLimbs.leftArm.rotation.x = -swing * 0.8;
+        if (avatarLimbs.rightArm) avatarLimbs.rightArm.rotation.x = swing * 0.8;
+      }
+
+      stations.forEach((st) => {
+        const d = Math.hypot(avatarGroup.position.x - st.x, avatarGroup.position.z - st.z);
+        if (d < 3.2 && autoOpenedStation !== st.id) { autoOpenedStation = st.id; openStation(st.id); }
+        else if (d > 4.4 && autoOpenedStation === st.id) { autoOpenedStation = null; }
+      });
+
+      if (state.camMode === 'overview') {
+        camera.position.lerp(new THREE.Vector3(0, 36, 26), 0.08);
+        camera.lookAt(0, 0, 0);
+      } else {
+        const dist = 12.0;
+        camera.position.lerp(new THREE.Vector3(
+          avatarGroup.position.x + Math.sin(camYaw) * Math.cos(camPitch) * dist,
+          avatarGroup.position.y + 1.8 + Math.sin(camPitch) * dist,
+          avatarGroup.position.z + Math.cos(camYaw) * Math.cos(camPitch) * dist
+        ), 0.12);
+        camera.lookAt(avatarGroup.position.x, avatarGroup.position.y + 1.3, avatarGroup.position.z);
+      }
+
+      if (composer) composer.render();
+      else renderer.render(scene, camera);
+    }
+    animate();
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      if (composer) composer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // ==========================================
+    // 3. 2D Coordinate Canvas Helper & Stations
+    // ==========================================
+    function draw2DPlane(canvasId, drawFn) {
+      const c = document.getElementById(canvasId);
+      if (!c) return;
+      const ctx = c.getContext('2d'), w = c.width, h = c.height;
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, w, h);
+      const scale = 20, ox = w / 2, oy = h / 2;
+
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.18)'; ctx.lineWidth = 1;
+      for (let x = -10; x <= 10; x++) { ctx.beginPath(); ctx.moveTo(ox + x * scale, 0); ctx.lineTo(ox + x * scale, h); ctx.stroke(); }
+      for (let y = -7; y <= 7; y++) { ctx.beginPath(); ctx.moveTo(0, oy - y * scale); ctx.lineTo(w, oy - y * scale); ctx.stroke(); }
+
+      ctx.strokeStyle = 'rgba(226, 232, 240, 0.7)'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(0, oy); ctx.lineTo(w, oy); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(ox, 0); ctx.lineTo(ox, h); ctx.stroke();
+
+      ctx.fillStyle = '#94a3b8'; ctx.font = '11px sans-serif';
+      ctx.fillText('x', w - 12, oy - 6); ctx.fillText('y', ox + 6, 12); ctx.fillText('O', ox - 12, oy + 13);
+      drawFn(ctx, ox, oy, scale, w, h);
+    }
+
+    function showToast(msg, isError = false) {
+      const box = document.getElementById('toastBox');
+      box.textContent = msg;
+      box.className = `fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl font-semibold text-xs shadow-xl ${isError ? 'bg-rose-500 text-white' : 'bg-emerald-400 text-slate-950'}`;
+      box.classList.remove('hidden');
+      setTimeout(() => box.classList.add('hidden'), 2600);
+    }
+
+    function openStation(id) {
+      state.activeStation = id;
+      const st = stations[id];
+      document.getElementById('stationPanel').classList.remove('hidden');
+      document.getElementById('panelTag').textContent = `站點 ${id + 1} / 4`;
+      document.getElementById('panelTitle').textContent = st.name;
+      document.getElementById('breadcrumbText').textContent = `探索大廳 ／ ${st.name}`;
+      document.getElementById('missionText').textContent = `目前位於「${st.name}」，可拖曳參數觀察 3D 與 2D 直線同步變化！`;
+      renderStationBody();
+      update3DLiveLine();
+    }
+
+    function renderStationBody() {
+      const body = document.getElementById('panelBody');
+      if (state.activeStation === 0) renderStation1(body);
+      else if (state.activeStation === 1) renderStation2(body);
+      else if (state.activeStation === 2) renderStation3(body);
+      else if (state.activeStation === 3) renderStation4(body);
+    }
+
+    function renderStation1(body) {
+      const { x0, y0, m, isVertical, holeMode } = state.s1;
+      const k = +(y0 - m * x0).toFixed(2);
+      const ySign = y0 >= 0 ? `- ${y0}` : `+ ${Math.abs(y0)}`;
+      const xSign = x0 >= 0 ? `- ${x0}` : `+ ${Math.abs(x0)}`;
+      const kSign = k >= 0 ? `+ ${k}` : `- ${Math.abs(k)}`;
+
+      body.innerHTML = `
+        <div class="rounded-xl bg-sky-500/15 border border-sky-400/30 p-3 text-xs leading-relaxed">
+          <strong class="text-sky-300">探索目標：</strong>了解為何斜率式 <code class="px-1 bg-black/30 rounded">(y - y₀)/(x - x₀) = m</code> 會把點 A 挖空，而同乘 <code class="px-1 bg-black/30 rounded">(x - x₀)</code> 變成點斜式就能補回點 A；並觀察鉛直線為何無法使用點斜式。
+        </div>
+        <canvas id="c2d_s1" width="400" height="220" class="w-full rounded-xl border border-white/15"></canvas>
+        <div class="rounded-xl bg-white/5 border border-white/10 p-3 space-y-2.5">
+          <div class="flex items-center justify-between flex-wrap gap-1.5">
+            <span class="text-xs font-semibold text-slate-200">定點 A(x₀, y₀) = (${x0}, ${y0})</span>
+            <div class="flex gap-1.5">
+              <button id="s1ToggleHole" class="px-2 py-1 rounded text-[11px] ${holeMode ? 'bg-rose-500 text-white' : 'bg-white/10 text-slate-200'}">
+                ${holeMode ? '分式模式（A被挖空）' : '切換分式挖洞觀察'}
+              </button>
+              <button id="s1ToggleVert" class="px-2 py-1 rounded text-[11px] ${isVertical ? 'bg-amber-400 text-slate-950 font-bold' : 'bg-white/10 text-slate-200'}">
+                ${isVertical ? '已設為鉛直線' : '設為鉛直線'}
+              </button>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div><label class="text-[11px] text-slate-300">x₀ = ${x0}</label><input id="s1x0" type="range" min="-6" max="6" step="1" value="${x0}" class="w-full" /></div>
+            <div><label class="text-[11px] text-slate-300">y₀ = ${y0}</label><input id="s1y0" type="range" min="-4" max="4" step="1" value="${y0}" class="w-full" /></div>
+          </div>
+          <div>
+            <div class="flex justify-between text-[11px] text-slate-300">
+              <span>斜率 m = ${isVertical ? '無定義（鉛直線）' : m}</span>
+              <button id="s1ZeroM" class="text-sky-300 underline">設為水平線 (m=0)</button>
+            </div>
+            <input id="s1m" type="range" min="-3" max="3" step="0.5" value="${m}" ${isVertical ? 'disabled' : ''} class="w-full" />
+          </div>
+        </div>
+        <div class="rounded-xl p-3 border ${isVertical ? 'bg-rose-500/15 border-rose-400/40' : 'bg-slate-900/70 border-white/15'} space-y-1.5">
+          ${isVertical ? `
+            <div class="text-rose-300 font-bold text-xs">⚠ 鉛直線沒有斜率，點斜式失效！</div>
+            <div class="text-sm font-mono text-white">直接寫出鉛直線方程式：x = ${x0}</div>
+          ` : `
+            <div class="text-xs text-slate-300">點斜式：<span class="font-mono text-sky-300 font-bold">y ${ySign} = ${m}(x ${xSign})</span></div>
+            <div class="text-xs text-slate-300">展開成斜截式：<span class="font-mono text-emerald-300 font-bold">y = ${m}x ${kSign}</span></div>
+            ${holeMode ? '<div class="text-[11px] text-rose-300 mt-1">⚠ 目前在分式 (y-y₀)/(x-x₀)=m 狀態，代入 A(x₀,y₀) 分母為 0，故點 A 處為空心！</div>' : ''}
+          `}
+        </div>
+        <div class="rounded-xl bg-white/5 border border-white/10 p-3 space-y-2">
+          <div class="font-semibold text-xs text-amber-300">暖身小練習（反讀點斜式）</div>
+          <p class="text-xs text-slate-200">直線 L : y + 2 = -3(x - 1) 過定點 (1, -2)、斜率為 -3，且點 (0, 1) 代入 1+2 = -3(0-1) 成立，故在 L 上。</p>
+        </div>
+      `;
+
+      draw2DPlane('c2d_s1', (ctx, ox, oy, scale, w, h) => {
+        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5; ctx.beginPath();
+        if (isVertical) { ctx.moveTo(ox + x0 * scale, 0); ctx.lineTo(ox + x0 * scale, h); }
+        else {
+          const xL = -10, yL = m * (xL - x0) + y0, xR = 10, yR = m * (xR - x0) + y0;
+          ctx.moveTo(ox + xL * scale, oy - yL * scale); ctx.lineTo(ox + xR * scale, oy - yR * scale);
+        }
+        ctx.stroke();
+
+        const px = ox + x0 * scale, py = oy - y0 * scale;
+        ctx.beginPath(); ctx.arc(px, py, 6, 0, Math.PI * 2);
+        if (holeMode && !isVertical) { ctx.fillStyle = '#0f172a'; ctx.fill(); ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 2.5; ctx.stroke(); }
+        else { ctx.fillStyle = '#f97316'; ctx.fill(); }
+        ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 12px sans-serif';
+        ctx.fillText(`A(${x0}, ${y0})`, px + 8, py - 8);
+      });
+
+      document.getElementById('s1x0').oninput = (e) => { state.s1.x0 = +e.target.value; renderStationBody(); update3DLiveLine(); };
+      document.getElementById('s1y0').oninput = (e) => { state.s1.y0 = +e.target.value; renderStationBody(); update3DLiveLine(); };
+      document.getElementById('s1m').oninput = (e) => { state.s1.m = +e.target.value; renderStationBody(); update3DLiveLine(); };
+      document.getElementById('s1ZeroM').onclick = () => { state.s1.isVertical = false; state.s1.m = 0; renderStationBody(); update3DLiveLine(); };
+      document.getElementById('s1ToggleVert').onclick = () => { state.s1.isVertical = !state.s1.isVertical; renderStationBody(); update3DLiveLine(); };
+      document.getElementById('s1ToggleHole').onclick = () => { state.s1.holeMode = !state.s1.holeMode; renderStationBody(); };
+    }
+
+    function renderStation2(body) {
+      const { a, b } = state.s2;
+      const area = (0.5 * Math.abs(a) * Math.abs(b)).toFixed(1);
+      const invalidIntercept = (a === 0 || b === 0);
+
+      body.innerHTML = `
+        <div class="rounded-xl bg-emerald-500/15 border border-emerald-400/30 p-3 text-xs leading-relaxed">
+          <strong class="text-emerald-300">核心觀念：</strong>截距是直線與坐標軸「恰交於一點」的<strong>坐標值（有正負也可以是 0），並不是距離</strong>！試著把 a 或 b 拉到 0 看看截距式會發生什麼事。
+        </div>
+        <canvas id="c2d_s2" width="400" height="220" class="w-full rounded-xl border border-white/15"></canvas>
+        <div class="rounded-xl bg-white/5 border border-white/10 p-3 space-y-2.5">
+          <div>
+            <div class="flex justify-between text-[11px]">
+              <span class="${a < 0 ? 'text-amber-300 font-bold' : 'text-slate-300'}">x 截距 a = ${a} ${a < 0 ? '（負數代表在原點左側！）' : ''}</span>
+              <span class="text-slate-400">與原點距離 |a| = ${Math.abs(a)}</span>
+            </div>
+            <input id="s2a" type="range" min="-6" max="6" step="1" value="${a}" class="w-full" />
+          </div>
+          <div>
+            <div class="flex justify-between text-[11px]">
+              <span class="${b < 0 ? 'text-amber-300 font-bold' : 'text-slate-300'}">y 截距 b = ${b} ${b < 0 ? '（負數代表在原點下方！）' : ''}</span>
+              <span class="text-slate-400">與原點距離 |b| = ${Math.abs(b)}</span>
+            </div>
+            <input id="s2b" type="range" min="-5" max="5" step="1" value="${b}" class="w-full" />
+          </div>
+        </div>
+        <div class="rounded-xl p-3 border ${invalidIntercept ? 'bg-rose-500/15 border-rose-400/40' : 'bg-slate-900/70 border-white/15'} space-y-1.5">
+          ${invalidIntercept ? `
+            <div class="text-rose-300 font-bold text-xs">⚠ 除以零警告：截距式 x/a + y/b = 1 失效！</div>
+            <div class="text-xs text-slate-200">當 a = 0 或 b = 0 時，分母為 0 沒有意義（直線過原點或與坐標軸平行），因此設截距式前一定要先檢查是否過原點！</div>
+          ` : `
+            <div class="text-xs text-slate-300">截距式：<span class="font-mono text-emerald-300 font-bold">x/(${a}) + y/(${b}) = 1</span></div>
+            <div class="text-xs text-slate-300">斜率：<span class="font-mono text-sky-300">-b/a = ${(-b / a).toFixed(2)}</span> ｜ 兩軸圍成三角形面積：<span class="font-mono text-amber-300">1/2 |a||b| = ${area}</span></div>
+          `}
+        </div>
+        <div class="rounded-xl bg-white/5 border border-white/10 p-3 text-xs space-y-1">
+          <div class="font-semibold text-amber-300">講義陷阱提醒（觀念檢查）</div>
+          <p class="text-slate-300">過點 (1, 2) 且「x, y 截距相等」的直線有 <strong>2 條</strong>：除了 <code class="bg-black/30 px-1 rounded">x + y = 3</code>，別忘了兩截距皆為 0 的過原點直線 <code class="bg-black/30 px-1 rounded">2x - y = 0</code>！</p>
+        </div>
+      `;
+
+      draw2DPlane('c2d_s2', (ctx, ox, oy, scale, w, h) => {
+        if (!invalidIntercept) {
+          ctx.fillStyle = 'rgba(52, 211, 153, 0.22)';
+          ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox + a * scale, oy); ctx.lineTo(ox, oy - b * scale); ctx.closePath(); ctx.fill();
+          const m = -b / a;
+          ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.moveTo(ox - 10 * scale, oy - (m * -10 + b) * scale); ctx.lineTo(ox + 10 * scale, oy - (m * 10 + b) * scale); ctx.stroke();
+        } else if (a !== 0) {
+          ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(ox + a * scale, 0); ctx.lineTo(ox + a * scale, h); ctx.stroke();
+        } else if (b !== 0) {
+          ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(0, oy - b * scale); ctx.lineTo(w, oy - b * scale); ctx.stroke();
+        } else {
+          ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(ox - 10 * scale, oy + 10 * scale); ctx.lineTo(ox + 10 * scale, oy - 10 * scale); ctx.stroke();
+        }
+        ctx.fillStyle = '#fbbf24';
+        ctx.beginPath(); ctx.arc(ox + a * scale, oy, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(ox, oy - b * scale, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.font = 'bold 11px sans-serif';
+        ctx.fillText(`(${a},0)`, ox + a * scale + 6, oy + 14);
+        ctx.fillText(`(0,${b})`, ox + 6, oy - b * scale - 6);
+      });
+
+      document.getElementById('s2a').oninput = (e) => { state.s2.a = +e.target.value; renderStationBody(); update3DLiveLine(); };
+      document.getElementById('s2b').oninput = (e) => { state.s2.b = +e.target.value; renderStationBody(); update3DLiveLine(); };
+    }
+
+    function renderStation3(body) {
+      const { a, b, c } = state.s3;
+      const notLine = (a === 0 && b === 0);
+      const isVert = (!notLine && b === 0);
+      const mText = notLine ? '非直線' : isVert ? '無（鉛直線）' : (-a / b).toFixed(2);
+      const xInt = a === 0 ? '無（水平線或重合）' : (-c / a).toFixed(2);
+      const yInt = b === 0 ? '無（鉛直線或重合）' : (-c / b).toFixed(2);
+
+      body.innerHTML = `
+        <div class="rounded-xl bg-violet-500/15 border border-violet-400/30 p-3 text-xs leading-relaxed">
+          <strong class="text-violet-300">一般式 ax + by + c = 0（a, b 不全為 0）：</strong>唯一能無遺漏涵蓋平面上所有直線（含鉛直線）的表示法！試著調整 b = 0 或 a = b = 0 觀察變化。
+        </div>
+        <canvas id="c2d_s3" width="400" height="200" class="w-full rounded-xl border border-white/15"></canvas>
+        <div class="rounded-xl bg-white/5 border border-white/10 p-3 space-y-2">
+          <div class="grid grid-cols-3 gap-2">
+            <div><label class="text-[11px] text-slate-300">a = ${a}</label><input id="s3a" type="range" min="-6" max="6" step="1" value="${a}" class="w-full" /></div>
+            <div><label class="text-[11px] text-slate-300">b = ${b}</label><input id="s3b" type="range" min="-6" max="6" step="1" value="${b}" class="w-full" /></div>
+            <div><label class="text-[11px] text-slate-300">c = ${c}</label><input id="s3c" type="range" min="-12" max="12" step="1" value="${c}" class="w-full" /></div>
+          </div>
+          <div class="p-2.5 rounded-lg ${notLine ? 'bg-rose-500/20 border border-rose-400/40' : 'bg-slate-900/80'} text-xs space-y-1">
+            ${notLine ? `
+              <div class="text-rose-300 font-bold">⚠ a = b = 0 時不是直線！</div>
+              <div>c = 0 時為整張平面；c ≠ 0 時為無解（空集合）。</div>
+            ` : `
+              <div class="font-mono text-violet-300 font-bold text-sm">${a}x ${b >= 0 ? '+ ' + b : '- ' + Math.abs(b)}y ${c >= 0 ? '+ ' + c : '- ' + Math.abs(c)} = 0</div>
+              <div class="text-slate-300">斜率：<strong>${mText}</strong> ｜ x截距：<strong>${xInt}</strong> ｜ y截距：<strong>${yInt}</strong></div>
+            `}
+          </div>
+        </div>
+        <div class="rounded-xl bg-white/5 border border-white/10 p-3">
+          <div class="font-semibold text-xs text-violet-300 mb-2">四種直線式比較表（講義重點整理）</div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-[11px] text-left border-collapse">
+              <thead><tr class="border-b border-white/20 text-slate-300"><th class="py-1 pr-2">形式</th><th class="py-1 pr-2">標準式</th><th class="py-1">無法表示的直線</th></tr></thead>
+              <tbody class="divide-y divide-white/10 text-slate-200">
+                <tr><td class="py-1.5 pr-2 font-semibold">點斜式</td><td class="pr-2 font-mono">y-y₀=m(x-x₀)</td><td>鉛直線（無斜率）</td></tr>
+                <tr><td class="py-1.5 pr-2 font-semibold">斜截式</td><td class="pr-2 font-mono">y=mx+b</td><td>鉛直線</td></tr>
+                <tr><td class="py-1.5 pr-2 font-semibold">截距式</td><td class="pr-2 font-mono">x/a+y/b=1</td><td>過原點、水平線、鉛直線</td></tr>
+                <tr><td class="py-1.5 pr-2 font-semibold text-emerald-300">一般式</td><td class="pr-2 font-mono">ax+by+c=0</td><td class="text-emerald-300">無限制（全平面適用）</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      draw2DPlane('c2d_s3', (ctx, ox, oy, scale, w, h) => {
+        if (notLine) return;
+        ctx.strokeStyle = '#a78bfa'; ctx.lineWidth = 2.5; ctx.beginPath();
+        if (b === 0) { const x = -c / a; ctx.moveTo(ox + x * scale, 0); ctx.lineTo(ox + x * scale, h); }
+        else {
+          const x1 = -10, y1 = (-a * x1 - c) / b, x2 = 10, y2 = (-a * x2 - c) / b;
+          ctx.moveTo(ox + x1 * scale, oy - y1 * scale); ctx.lineTo(ox + x2 * scale, oy - y2 * scale);
+        }
+        ctx.stroke();
+      });
+
+      document.getElementById('s3a').oninput = (e) => { state.s3.a = +e.target.value; renderStationBody(); update3DLiveLine(); };
+      document.getElementById('s3b').oninput = (e) => { state.s3.b = +e.target.value; renderStationBody(); update3DLiveLine(); };
+      document.getElementById('s3c').oninput = (e) => { state.s3.c = +e.target.value; renderStationBody(); update3DLiveLine(); };
+    }
+
+    function renderStation4(body) {
+      const { tab, studentName, studentNo, diagIndex, diagAnswers, bankFilter, showSol } = state.s4;
+      const q = diagnosticQuestions[diagIndex];
+      const ansObj = diagAnswers[q.id];
+      const filteredBank = bankFilter === 'all' ? questionBank : questionBank.filter(item => item.level === bankFilter);
+
+      body.innerHTML = `
+        <div class="flex gap-1.5 bg-white/5 p-1 rounded-xl">
+          <button id="s4TabDiag" class="flex-1 py-1.5 rounded-lg text-xs font-semibold ${tab === 'diagnostic' ? 'bg-amber-400 text-slate-950' : 'text-slate-300'}">課堂即時診斷（5 題）</button>
+          <button id="s4TabBank" class="flex-1 py-1.5 rounded-lg text-xs font-semibold ${tab === 'bank' ? 'bg-amber-400 text-slate-950' : 'text-slate-300'}">精選試題庫（14 題）</button>
+        </div>
+
+        ${tab === 'diagnostic' ? `
+          <div class="rounded-xl bg-white/5 border border-white/10 p-3 space-y-2">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="${state.gasUrl ? 'text-emerald-300' : 'text-amber-300'} font-semibold">
+                ● ${state.gasUrl ? '已連線 Google 試算表（真實作答將送出）' : '目前為單機即時診斷模式（點右上「探索入口」可填表單網址）'}
+              </span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <input id="stuNoInput" type="text" value="${studentNo}" placeholder="座號（例：05）" class="px-2.5 py-1.5 rounded-lg bg-slate-900/80 border border-white/15 text-xs text-white" />
+              <input id="stuNameInput" type="text" value="${studentName}" placeholder="姓名（例：王小明）" class="px-2.5 py-1.5 rounded-lg bg-slate-900/80 border border-white/15 text-xs text-white" />
+            </div>
+          </div>
+
+          <div class="flex gap-1.5">
+            ${diagnosticQuestions.map((item, idx) => `
+              <button data-qidx="${idx}" class="q-nav flex-1 py-1 rounded-lg text-xs font-semibold border ${idx === diagIndex ? 'bg-sky-500 text-slate-950 border-sky-400' : diagAnswers[item.id] ? 'bg-emerald-500/20 border-emerald-400/40 text-emerald-200' : 'bg-white/5 border-white/15 text-slate-300'}">
+                Q${idx + 1}
+              </button>
+            `).join('')}
+          </div>
+
+          <div class="rounded-xl bg-slate-900/75 border border-white/15 p-3.5 space-y-3">
+            <div class="text-[11px] font-semibold text-sky-300">${q.tag}</div>
+            <div class="text-sm font-semibold leading-snug text-white">${q.prompt}</div>
+            <div class="space-y-1.5">
+              ${q.options.map((opt, idx) => {
+                const picked = ansObj && ansObj.choice === idx;
+                return `
+                  <button data-opt="${idx}" class="diag-opt w-full text-left px-3 py-2 rounded-lg text-xs border transition ${picked ? 'bg-sky-500/30 border-sky-400 text-white font-semibold' : 'bg-white/5 border-white/15 text-slate-200 hover:bg-white/10'}">
+                    ${opt}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <div>
+              <label class="block text-[11px] text-slate-300 mb-1">寫下你的解題理由（協助老師診斷思考卡點）：</label>
+              <textarea id="diagReason" rows="2" placeholder="例：先看出過點 (4, 0)，再代點斜式..." class="w-full px-2.5 py-1.5 rounded-lg bg-slate-950/70 border border-white/15 text-xs text-white">${ansObj ? ansObj.reason : ''}</textarea>
+            </div>
+
+            <button id="submitDiagBtn" class="w-full py-2 rounded-xl bg-gradient-to-r from-sky-400 to-emerald-400 text-slate-950 font-bold text-xs hover:opacity-95 transition">
+              送出作答並查看即時診斷回饋
+            </button>
+
+            ${ansObj && ansObj.submitted ? `
+              <div class="rounded-xl p-3 border ${ansObj.choice === q.correct ? 'bg-emerald-500/15 border-emerald-400/40' : 'bg-rose-500/15 border-rose-400/40'} space-y-1.5 text-xs">
+                <div class="font-bold ${ansObj.choice === q.correct ? 'text-emerald-300' : 'text-rose-300'}">
+                  ${ansObj.choice === q.correct ? '✓ 答對了！觀念很清楚！' : '✕ 這裡有常見迷思喔：' + (q.misconceptions[ansObj.choice] || '')}
+                </div>
+                <div class="text-slate-200 leading-relaxed"><strong>完整解析：</strong>${q.explanation}</div>
+              </div>
+            ` : ''}
+          </div>
+        ` : `
+          <div class="flex gap-1.5">
+            ${[['all','全部(14)'],['basic','基礎(4)'],['medium','中等(5)'],['hard','進階與學測(5)']].map(([val, lbl]) => `
+              <button data-lvl="${val}" class="bank-filter px-2.5 py-1 rounded-lg text-[11px] font-semibold ${bankFilter === val ? 'bg-sky-500 text-slate-950' : 'bg-white/10 text-slate-300'}">${lbl}</button>
+            `).join('')}
+          </div>
+          <div class="space-y-2.5">
+            ${filteredBank.map((item) => `
+              <div class="rounded-xl bg-white/5 border border-white/10 p-3 space-y-2">
+                <div class="flex items-center justify-between text-[11px]">
+                  <span class="px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 font-semibold">第 ${item.id} 題｜${item.levelLabel}</span>
+                  <span class="text-slate-400">${item.src}</span>
+                </div>
+                <div class="text-xs text-white leading-relaxed">${item.q}</div>
+                <button data-sol="${item.id}" class="toggle-sol text-[11px] text-amber-300 underline font-semibold">
+                  ${showSol[item.id] ? '隱藏答案與教師版詳解' : '查看簡答與教師版詳解'}
+                </button>
+                ${showSol[item.id] ? `
+                  <div class="rounded-lg bg-slate-900/80 p-2.5 text-[11px] space-y-1 border border-white/10">
+                    <div class="text-emerald-300 font-bold">簡答：${item.ans}</div>
+                    <div class="text-slate-300 leading-relaxed">詳解：${item.sol}</div>
+                  </div>
+                ` : ''}
+              </div>
+            `).join('')}
+          </div>
+        `}
+      `;
+
+      document.getElementById('s4TabDiag').onclick = () => { state.s4.tab = 'diagnostic'; renderStationBody(); };
+      document.getElementById('s4TabBank').onclick = () => { state.s4.tab = 'bank'; renderStationBody(); };
+
+      if (tab === 'diagnostic') {
+        document.getElementById('stuNoInput').oninput = (e) => { state.s4.studentNo = e.target.value; };
+        document.getElementById('stuNameInput').oninput = (e) => { state.s4.studentName = e.target.value; };
+        body.querySelectorAll('.q-nav').forEach(btn => {
+          btn.onclick = () => { state.s4.diagIndex = +btn.dataset.qidx; renderStationBody(); };
+        });
+        body.querySelectorAll('.diag-opt').forEach(btn => {
+          btn.onclick = () => {
+            const cur = state.s4.diagAnswers[q.id] || { reason: '', submitted: false };
+            cur.choice = +btn.dataset.opt;
+            state.s4.diagAnswers[q.id] = cur;
+            renderStationBody();
+          };
+        });
+        document.getElementById('diagReason').oninput = (e) => {
+          const cur = state.s4.diagAnswers[q.id] || { choice: null, submitted: false };
+          cur.reason = e.target.value;
+          state.s4.diagAnswers[q.id] = cur;
+        };
+        document.getElementById('submitDiagBtn').onclick = async () => {
+          const cur = state.s4.diagAnswers[q.id];
+          if (!cur || cur.choice === undefined || cur.choice === null) {
+            showToast('請先選擇一個選項再送出！', true);
+            return;
+          }
+          cur.submitted = true;
+          cur.reason = document.getElementById('diagReason').value.trim();
+          state.s4.diagAnswers[q.id] = cur;
+
+          if (state.gasUrl) {
+            try {
+              await fetch(state.gasUrl, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  studentNo: state.s4.studentNo || '未填',
+                  studentName: state.s4.studentName || '匿名同學',
+                  questionId: q.id,
+                  choiceIndex: cur.choice,
+                  choiceLabel: ['A', 'B', 'C', 'D'][cur.choice],
+                  isCorrect: cur.choice === q.correct,
+                  reason: cur.reason || '未填寫理由',
+                  timestamp: new Date().toISOString()
+                })
+              });
+              showToast('已送出至老師的 Google 試算表！');
+            } catch (err) {
+              showToast('連線送出異常，已先保留單機診斷結果', true);
+            }
+          } else {
+            showToast('已顯示即時診斷回饋（單機模式）');
+          }
+          renderStationBody();
+        };
+      } else {
+        body.querySelectorAll('.bank-filter').forEach(btn => {
+          btn.onclick = () => { state.s4.bankFilter = btn.dataset.lvl; renderStationBody(); };
+        });
+        body.querySelectorAll('.toggle-sol').forEach(btn => {
+          btn.onclick = () => {
+            const id = +btn.dataset.sol;
+            state.s4.showSol[id] = !state.s4.showSol[id];
+            renderStationBody();
+          };
+        });
+      }
+    }
+
+    // ==========================================
+    // 4. Global Button Bindings
+    // ==========================================
+    document.getElementById('themeToggleBtn').onclick = () => {
+      state.theme = state.theme === 'morning' ? 'night' : 'morning';
+      applyTheme();
+    };
+    document.getElementById('quickMenuBtn').onclick = () => {
+      document.getElementById('quickMenu').classList.toggle('hidden');
+    };
+    document.querySelectorAll('.station-jump, .station-pill').forEach(btn => {
+      btn.onclick = () => {
+        document.getElementById('quickMenu').classList.add('hidden');
+        walkToStation(+btn.dataset.station);
+      };
+    });
+    document.getElementById('camToggleBtn').onclick = () => {
+      state.camMode = state.camMode === 'follow' ? 'overview' : 'follow';
+      document.getElementById('camToggleBtn').querySelector('span:last-child').textContent = state.camMode === 'follow' ? '跟隨視角' : '高空俯瞰';
+    };
+    document.getElementById('avatarToggleBtn').onclick = () => {
+      state.avatarIndex = (state.avatarIndex + 1) % 3;
+      const names = ['學生男孩', '學生女孩', '柴犬助教'];
+      const emojis = ['🧑', '👧', '🐕'];
+      avatarMixer = null; avatarWalkAction = null; avatarIdleAction = null;
+      if (state.avatarIndex === 0 && customAvatarGltf) applyCustomAvatar();
+      else buildAvatar(state.avatarIndex);
+      document.getElementById('avatarEmoji').textContent = emojis[state.avatarIndex];
+      document.getElementById('avatarNameText').textContent = names[state.avatarIndex];
+    };
+    document.getElementById('resetPosBtn').onclick = () => {
+      avatarGroup.position.set(0, 0, 0);
+      targetPos = null;
+      targetRing.visible = false;
+    };
+    document.getElementById('closePanelBtn').onclick = () => {
+      document.getElementById('stationPanel').classList.add('hidden');
+      state.activeStation = null;
+      document.getElementById('breadcrumbText').textContent = '探索大廳 ／ 請移動角色前往發光平台';
+    };
+    document.getElementById('prevStationBtn').onclick = () => { walkToStation((state.activeStation + 3) % 4); };
+    document.getElementById('nextStationBtn').onclick = () => { walkToStation((state.activeStation + 1) % 4); };
+    document.getElementById('openSetupModalBtn').onclick = () => {
+      document.getElementById('quickMenu').classList.add('hidden');
+      document.getElementById('gasUrlInput').value = state.gasUrl;
+      renderGlbStatus();
+      document.getElementById('setupModal').classList.remove('hidden');
+    };
+    document.getElementById('closeSetupModalBtn').onclick = () => { document.getElementById('setupModal').classList.add('hidden'); };
+    document.getElementById('saveGasUrlBtn').onclick = () => {
+      const val = document.getElementById('gasUrlInput').value.trim();
+      state.gasUrl = val;
+      try { localStorage.setItem('linear_eq_gas_url', val); } catch (e) {}
+      document.getElementById('setupModal').classList.add('hidden');
+      showToast(val ? '已儲存 Google 試算表連線網址！' : '已切換為單機模式');
+      if (state.activeStation === 3) renderStationBody();
+    };
+    document.getElementById('clearGasUrlBtn').onclick = () => {
+      state.gasUrl = '';
+      document.getElementById('gasUrlInput').value = '';
+      try { localStorage.removeItem('linear_eq_gas_url'); } catch (e) {}
+      document.getElementById('setupModal').classList.add('hidden');
+      showToast('已恢復為單機即時診斷模式');
+      if (state.activeStation === 3) renderStationBody();
+    };
+
+    update3DLiveLine();
+  </script>
+</body>
+</html>

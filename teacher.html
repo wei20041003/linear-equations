@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>直線方程式教師備課與即時診斷平台｜教師版</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap');
+    body {
+      font-family: 'Inter', 'Noto Sans TC', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .tab-btn.active {
+      background-color: #0f172a;
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="bg-slate-900 text-white px-4 py-3 shadow-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 rounded bg-amber-400 text-slate-950 font-bold text-xs">教師專用版</span>
+          <h1 class="font-bold text-base sm:text-lg">第一冊 第五單元：直線方程式｜備課與即時診斷平台</h1>
+        </div>
+        <p class="text-xs text-slate-300 mt-0.5">108 課綱 G-10-2 ｜ 學習表現 g-V-4 ｜ 單節課 50 分鐘 ｜ 高中第一組</p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="connStatusBadge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-400/40">
+          ● 模擬展示模式（內建 32 位班級範例資料）
+        </span>
+        <button id="openQrModalBtn" class="px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-xs transition">
+          課堂 QR Code 投影
+        </button>
+        <button id="openSheetModalBtn" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-medium transition">
+          ⚙ 試算表與架站設定
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <nav class="bg-white border-b border-slate-200 sticky top-[68px] z-20">
+    <div class="max-w-7xl mx-auto px-4 py-2 flex gap-2 overflow-x-auto">
+      <button data-tab="lesson" class="tab-btn active px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition">1. 教案與 50 分鐘配速</button>
+      <button data-tab="overview" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap transition">2. 備課總覽與高觀點</button>
+      <button data-tab="studentPreview" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap transition">3. 學生端 3D 畫面預覽</button>
+      <button data-tab="dashboard" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap transition">4. 即時作答與 AI 診斷</button>
+      <button data-tab="solutions" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap transition">5. 教學提醒與 14 題詳解</button>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6">
+
+    <!-- TAB 1: 教案與 50 分鐘配速 -->
+    <section id="tab-lesson" class="tab-section space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+        <h2 class="text-lg font-bold text-slate-900">單節課 50 分鐘教學脈絡與互動素材融入點</h2>
+        <div class="grid md:grid-cols-3 gap-4 text-xs sm:text-sm">
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-4">
+            <div class="font-bold text-sky-700 mb-1">學習表現 (g-V-4)</div>
+            <p class="text-slate-600 leading-relaxed">理解並欣賞幾何性質可透過坐標轉化為數與式，熟練轉換幾何與代數表徵，並用於推論與解決問題。</p>
+          </div>
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-4">
+            <div class="font-bold text-emerald-700 mb-1">核心學習目標</div>
+            <p class="text-slate-600 leading-relaxed">從點斜式出發，區分鉛直線與水平線，確立截距有正負號不是距離，並以一般式統整平面所有直線。</p>
+          </div>
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-4">
+            <div class="font-bold text-violet-700 mb-1">教材與教案整合策略</div>
+            <p class="text-slate-600 leading-relaxed">概念推導時投影學生端 3D 站點演示「挖洞補點」與「除以零警告」；隨堂練習後用 QR Code 收集即時作答證據。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <h3 class="font-bold text-base mb-4">50 分鐘課堂流程與使用時機表</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs sm:text-sm text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                <th class="p-3">階段與時間</th>
+                <th class="p-3">教學內容與提問</th>
+                <th class="p-3">互動網頁使用時機</th>
+                <th class="p-3">進度檢核</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200">
+              <tr>
+                <td class="p-3 font-semibold text-sky-700 whitespace-nowrap">引起動機 (4分)</td>
+                <td class="p-3">斜率為 2 的直線無限多條；再釘住點 A(1,3) 後唯一決定。</td>
+                <td class="p-3">開啟學生版 3D 畫面展示直線繞點旋轉。</td>
+                <td class="p-3"><input type="checkbox" class="w-4 h-4 accent-sky-600" /></td>
+              </tr>
+              <tr>
+                <td class="p-3 font-semibold text-sky-700 whitespace-nowrap">重點一：點斜式 (14分)</td>
+                <td class="p-3">推導 y-y₀=m(x-x₀)（補回分母挖空的點 A）、鉛直線 x=x₀、例題1與隨堂1。</td>
+                <td class="p-3">站點 1「切換分式挖洞觀察」＋即時診斷 Q1。</td>
+                <td class="p-3"><input type="checkbox" class="w-4 h-4 accent-sky-600" /></td>
+              </tr>
+              <tr>
+                <td class="p-3 font-semibold text-emerald-700 whitespace-nowrap">重點二：截距與截距式 (14分)</td>
+                <td class="p-3">確立截距有正負號不是距離；推導斜截式與截距式；提醒過原點陷阱；例題2與隨堂2。</td>
+                <td class="p-3">站點 2 拖曳 a=0/b=0 觸發失效警告＋即時診斷 Q2、Q3。</td>
+                <td class="p-3"><input type="checkbox" class="w-4 h-4 accent-sky-600" /></td>
+              </tr>
+              <tr>
+                <td class="p-3 font-semibold text-violet-700 whitespace-nowrap">重點三：一般式與比較 (14分)</td>
+                <td class="p-3">一般式 ax+by+c=0 (a,b不全為0)、分類討論 b=0 與 b≠0、四式比較表、例題3與隨堂3。</td>
+                <td class="p-3">站點 3 調整 b=0 看鉛直線＋即時診斷 Q4、Q5。</td>
+                <td class="p-3"><input type="checkbox" class="w-4 h-4 accent-sky-600" /></td>
+              </tr>
+              <tr>
+                <td class="p-3 font-semibold text-amber-700 whitespace-nowrap">總結與作業 (4分)</td>
+                <td class="p-3">回顧三大常錯點，指派講義精選試題庫分級練習。</td>
+                <td class="p-3">教師端打開「即時作答儀表板」總結全班迷思。</td>
+                <td class="p-3"><input type="checkbox" class="w-4 h-4 accent-sky-600" /></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: 備課總覽與高觀點 -->
+    <section id="tab-overview" class="tab-section hidden space-y-6">
+      <div class="grid md:grid-cols-2 gap-5">
+        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-5 space-y-3">
+          <h2 class="font-bold text-base text-amber-900">一、學生最容易犯的三個錯（教學重心）</h2>
+          <ul class="space-y-2 text-xs sm:text-sm text-amber-950 list-disc pl-5 leading-relaxed">
+            <li><strong>誤把 x 截距當 y 截距：</strong>看到「x 截距為 4」就順手塞進斜截式寫成 y = mx + 4。</li>
+            <li><strong>把截距當成距離：</strong>以為截距不能是負數或 0（如將 x+y+3=0 的 x 截距誤答為 3）。</li>
+            <li><strong>截距相等漏掉過原點：</strong>急著設 x/a + y/a = 1，自動漏掉兩截距皆為 0 的過原點直線。</li>
+          </ul>
+        </div>
+
+        <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-5 space-y-3">
+          <h2 class="font-bold text-base text-indigo-900">二、給高中生的白話轉譯（課堂可直接講）</h2>
+          <div class="text-xs sm:text-sm text-indigo-950 space-y-2 leading-relaxed">
+            <p><strong>記憶口訣：</strong>「給點給斜用點斜，沒有斜率直接寫 x = x₀；截距是坐標不是距離，看到截距相等別漏掉過原點！」</p>
+            <p><strong>生活比喻：</strong>截距就像筆直公路交在南北向或東西向基準線上的刻度位置，在原點左邊或下方就是負數。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+        <h2 class="font-bold text-base text-slate-900">三、大一大二數學系高觀點連結（供教師備課深度理解）</h2>
+        <div class="grid md:grid-cols-3 gap-4 text-xs sm:text-sm">
+          <div class="rounded-xl border border-slate-200 p-4 space-y-1.5">
+            <div class="font-bold text-sky-700">1. 微積分 (Calculus)</div>
+            <p class="text-slate-600 leading-relaxed">分式 (y-y₀)/(x-x₀)=m 相當於在 x=x₀ 處有可去不連續點（極限存在）；同乘 (x-x₀) 即補上極限值使其連續，亦即切線一階線性逼近原型。</p>
+          </div>
+          <div class="rounded-xl border border-slate-200 p-4 space-y-1.5">
+            <div class="font-bold text-emerald-700">2. 線性代數 (Linear Algebra)</div>
+            <p class="text-slate-600 leading-relaxed">T(x,y)=ax+by，a,b 不全為 0 確保 rank(T)=1，由秩-零度定理得解集為一維直線（c=0 為零空間 ker(T)，c≠0 為平移後之仿射子空間 p₀+ker(T)）。</p>
+          </div>
+          <div class="rounded-xl border border-slate-200 p-4 space-y-1.5">
+            <div class="font-bold text-violet-700">3. 高等微積分 (隱函數定理)</div>
+            <p class="text-slate-600 leading-relaxed">將 F(x,y)=ax+by+c=0 視為隱函數：∂F/∂y = b ≠ 0 時可解為顯函數 y = -(a/b)x - c/b；b = 0 時因 a ≠ 0 可反向把 x 表成 y 的顯函數 x = -c/a。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+        <h2 class="font-bold text-base text-slate-900">四、定義深度思辨</h2>
+        <div class="space-y-2 text-xs sm:text-sm text-slate-700 leading-relaxed">
+          <p><strong>1. 同乘 (x-x₀) 會不會多補進直線外的點？</strong> 不會。反向檢查可知當 x = x₀ 必得 y = y₀（只補回點 A 本身，不會補進鉛直線上的其他點）。</p>
+          <p><strong>2. 截距為何強調「恰交於一點」？</strong> 因為 x 軸本身 (y=0) 與 x 軸交於無限多點，加上「恰交於一點」才不會產生「x 軸的 x 截距是多少」的定義矛盾。</p>
+          <p><strong>3. 一般式的取捨：</strong> 雖涵蓋平面所有直線，但代價是表達式不唯一（差非零常數倍為同一直線），與斜截式形成互補。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: 學生端 3D 畫面預覽 -->
+    <section id="tab-studentPreview" class="tab-section hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="font-bold text-base text-slate-900">學生版網頁雙視角預覽（老師可直接操作示範）</h2>
+          <p class="text-xs text-slate-500">下方為內嵌的學生端 3D 探索視窗與參數連動區；若你已將學生版上傳至 Google Sites，也可貼上網址直接預覽。</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="previewThemeBtn" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold">切換 早晨 / 夜晚星空</button>
+          <input id="externalStudentUrl" type="url" placeholder="選填：貼上學生版網址載入..." class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs w-48 sm:w-64" />
+          <button id="loadExtStudentBtn" class="px-3 py-1.5 rounded-lg bg-sky-600 text-white text-xs font-semibold">載入網址</button>
+        </div>
+      </div>
+
+      <div id="builtInPreviewBox" class="grid lg:grid-cols-12 gap-4 bg-slate-900 rounded-2xl p-4 text-white shadow-lg">
+        <div class="lg:col-span-7 relative rounded-xl overflow-hidden border border-white/15 h-[360px] sm:h-[420px]">
+          <div id="teacher-3d-container" class="w-full h-full"></div>
+          <div class="absolute top-3 left-3 px-3 py-1.5 rounded-lg bg-slate-900/80 border border-white/15 text-xs">
+            學生視角模擬：地面 3D 直線隨右側滑桿即時旋轉
+          </div>
+        </div>
+        <div class="lg:col-span-5 bg-slate-800/80 rounded-xl border border-white/15 p-4 flex flex-col justify-between space-y-3">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-sky-300">教學示範連動控制器</span>
+              <span class="text-[11px] text-slate-400">點斜式 y - y₀ = m(x - x₀)</span>
+            </div>
+            <div>
+              <label class="text-xs text-slate-300">定點 x₀ = <span id="pv_x0_val" class="font-bold text-amber-300">2</span></label>
+              <input id="pv_x0" type="range" min="-6" max="6" step="1" value="2" class="w-full accent-sky-400" />
+            </div>
+            <div>
+              <label class="text-xs text-slate-300">定點 y₀ = <span id="pv_y0_val" class="font-bold text-amber-300">1</span></label>
+              <input id="pv_y0" type="range" min="-4" max="4" step="1" value="1" class="w-full accent-sky-400" />
+            </div>
+            <div>
+              <label class="text-xs text-slate-300">斜率 m = <span id="pv_m_val" class="font-bold text-emerald-300">0.5</span></label>
+              <input id="pv_m" type="range" min="-3" max="3" step="0.5" value="0.5" class="w-full accent-emerald-400" />
+            </div>
+            <div class="p-3 rounded-xl bg-slate-950/70 border border-white/10 font-mono text-xs space-y-1">
+              <div id="pv_eq1" class="text-sky-300">點斜式：y - 1 = 0.5(x - 2)</div>
+              <div id="pv_eq2" class="text-emerald-300">斜截式：y = 0.5x + 0</div>
+            </div>
+          </div>
+          <div class="text-xs text-slate-300 bg-white/5 p-3 rounded-xl leading-relaxed">
+            <strong>課堂投影話術：</strong>「同學看左邊 3D 座標面上的橘點，我們把直線釘在這裡，轉動斜率滑桿 m 時，整條線就繞著它旋轉！」
+          </div>
+        </div>
+      </div>
+
+      <iframe id="extStudentIframe" class="hidden w-full h-[540px] rounded-2xl border border-slate-300 bg-white"></iframe>
+    </section>
+
+    <!-- TAB 4: 即時作答與 AI 診斷 -->
+    <section id="tab-dashboard" class="tab-section hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-bold text-slate-700">資料來源切換：</span>
+          <button id="modeDemoBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white">模擬班級展示 (32人)</button>
+          <button id="modeLiveBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">讀取真實 Google 試算表</button>
+        </div>
+        <div class="text-[11px] text-slate-500">
+          * 依作業規範明確區分：模擬展示為預設班級範例數據與規則式 AI 診斷；設定公開 CSV 網址後可即時拉取真實學生作答。
+        </div>
+      </div>
+
+      <div class="flex gap-2 overflow-x-auto pb-1" id="dashQSelector">
+        <!-- Populated by JS -->
+      </div>
+
+      <div class="grid lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+          <div id="dashQMeta" class="space-y-2"></div>
+          <div class="relative h-60">
+            <canvas id="diagChart"></canvas>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 space-y-4">
+          <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-sm text-indigo-900">AI 迷思診斷分析與教師後續提問建議</h3>
+              <span class="text-[11px] px-2 py-0.5 rounded bg-indigo-200 text-indigo-900 font-semibold">教師專業判斷輔助</span>
+            </div>
+            <div id="dashAiInsight" class="text-xs sm:text-sm text-indigo-950 leading-relaxed space-y-1.5"></div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+            <h3 class="font-bold text-sm text-slate-900">學生作答與「解題理由」抽樣／即時列表</h3>
+            <div id="dashStudentList" class="space-y-2 max-h-64 overflow-y-auto pr-1 text-xs"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: 教學提醒與 14 題詳解 -->
+    <section id="tab-solutions" class="tab-section hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+        <h2 class="font-bold text-base text-slate-900">例題與隨堂練習教學提醒</h2>
+        <div class="grid md:grid-cols-3 gap-3 text-xs leading-relaxed">
+          <div class="p-3 rounded-xl bg-purple-50 border border-purple-200 text-purple-950">
+            <strong>例題 1 & 隨堂 1：</strong>示範「不用死背兩點式，先算斜率再代點斜式」，並將水平線 (m=0) 與鉛直線 (無斜率) 並排對照。
+          </div>
+          <div class="p-3 rounded-xl bg-purple-50 border border-purple-200 text-purple-950">
+            <strong>例題 2 & 隨堂 2：</strong>並列點斜式與截距式兩種做法；特別盯緊學生不要看到「x 截距為 4」就直接寫 y = mx + 4。
+          </div>
+          <div class="p-3 rounded-xl bg-purple-50 border border-purple-200 text-purple-950">
+            <strong>例題 3 & 隨堂 3：</strong>求截距直接代 x=0 或 y=0 最不容易漏負號；隨堂 3 四列剛好把過原點、鉛直、水平線全部檢核一遍。
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="font-bold text-base text-slate-900">精選試題庫 14 題完整詳解（教師版講義同步）</h2>
+          <div class="flex gap-1.5" id="tBankFilters">
+            <button data-lvl="all" class="t-filter px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-900 text-white">全部 (14)</button>
+            <button data-lvl="basic" class="t-filter px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">基礎 (4)</button>
+            <button data-lvl="medium" class="t-filter px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">中等 (5)</button>
+            <button data-lvl="hard" class="t-filter px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">進階與學測 (5)</button>
+          </div>
+        </div>
+        <div id="tBankList" class="grid md:grid-cols-2 gap-3 text-xs"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- QR Code Modal -->
+  <div id="qrModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 space-y-3 text-center shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base text-slate-900">學生端即時作答 QR Code</h3>
+        <button id="closeQrModalBtn" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs">✕</button>
+      </div>
+      <p class="text-xs text-slate-500">貼上你的 Google Sites 學生版網址，即可即時產生投影用 QR Code：</p>
+      <input id="qrUrlInput" type="url" value="https://sites.google.com/view/your-math-class" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs" />
+      <div class="flex justify-center py-2">
+        <img id="qrImg" alt="QR Code" class="w-44 h-44 border border-slate-200 rounded-xl p-1" src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=https://sites.google.com/view/your-math-class" />
+      </div>
+      <button id="genQrBtn" class="w-full py-2 rounded-xl bg-sky-600 text-white font-semibold text-xs">更新 QR Code</button>
+    </div>
+  </div>
+
+  <!-- Google Sheet & GAS Setup Modal -->
+  <div id="sheetModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-5 space-y-3 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base text-slate-900">Google 試算表即時連線設定</h3>
+        <button id="closeSheetModalBtn" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs">✕</button>
+      </div>
+      <div class="text-xs text-slate-600 space-y-2 leading-relaxed">
+        <p><strong>步驟：</strong>建立一個 Google 試算表 → 擴充功能 → Apps Script → 貼上接收程式碼並部署為「網頁應用程式（所有人可存取）」→ 並將試算表「發布到網路（CSV 格式）」貼到下方即可讀取即時作答。</p>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-700 mb-1">Google 試算表「發布到網路」CSV 網址（供教師端讀取）</label>
+        <input id="sheetCsvInput" type="url" placeholder="https://docs.google.com/spreadsheets/d/e/.../pub?output=csv" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs" />
+      </div>
+      <div class="flex justify-end gap-2">
+        <button id="saveSheetCsvBtn" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold">儲存並讀取</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="tToast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-xl"></div>
+
+  <script>
+    // ==========================================
+    // 1. Data & Diagnostic Config
+    // ==========================================
+    const diagMeta = [
+      {
+        id: 'Q1',
+        title: 'Q1：點斜式反讀與點在線上',
+        purpose: '檢核學生是否能從 y + 2 = -3(x - 1) 正確反讀定點 (1, -2) 與斜率 -3。',
+        concept: '點斜式標準形式 y - y₀ = m(x - x₀) 之正負號判別',
+        evidence: '能將 y + 2 改寫為 y - (-2)，而非直接看成 +2。',
+        correctIdx: 1,
+        options: ['A (1,2)', 'B 正確 (1,-2)', 'C (-1,-2)', 'D 斜率變號'],
+        demoCounts: [7, 21, 3, 1],
+        aiAdvice: '約 22% 學生誤選 (A)，顯示未養成將「+2」看成「-(-2)」的習慣。建議教師口頭追問：「為什麼括號裡要寫成減號？」並請選 (A) 的同學代入點 (1, 2) 驗算看看。',
+        demoStudents: [
+          { no: '03', name: '陳怡君', choice: 'B', ok: true, reason: 'y+2=y-(-2)，所以過(1,-2)，把(0,1)代入兩邊都是3。' },
+          { no: '08', name: '林志豪', choice: 'A', ok: false, reason: '看到括號裡是1和2，就直接寫(1,2)。' },
+          { no: '14', name: '張雅婷', choice: 'B', ok: true, reason: '定點(1,-2)、斜率-3，驗算(0,1)成立。' },
+          { no: '21', name: '黃冠宇', choice: 'C', ok: false, reason: '以為兩個數字都要變號。' }
+        ]
+      },
+      {
+        id: 'Q2',
+        title: 'Q2：斜率 -1/2 且 x 截距為 4',
+        purpose: '診斷學生是否一看到「截距」就無腦塞進斜截式 y = mx + b 的 b。',
+        concept: '區分 x 截距 (4, 0) 與 y 截距 (0, 4)',
+        evidence: '能將「x 截距為 4」先還原成坐標 (4, 0) 再代入點斜式。',
+        correctIdx: 1,
+        options: ['A 誤代斜截式', 'B 正確 x+2y-4=0', 'C 移項變號錯', 'D 斜率倒數錯'],
+        demoCounts: [12, 16, 3, 1],
+        aiAdvice: '高達 37.5% 學生誤選 (A)！這正是教案預期的第一大迷思。建議立刻在學生版站點 2 拖曳觀察 (4, 0) 與 (0, 4) 的位置差異，強調「x 截距是交在 x 軸上」。',
+        demoStudents: [
+          { no: '02', name: '吳承翰', choice: 'A', ok: false, reason: '直接代 y = -1/2 x + 4 再同乘 2。' },
+          { no: '11', name: '劉佳穎', choice: 'B', ok: true, reason: 'x截距4代表過(4,0)，代點斜式 y-0=-1/2(x-4)。' },
+          { no: '19', name: '蔡宗翰', choice: 'A', ok: false, reason: '看到斜率跟截距就想到 y=mx+b。' }
+        ]
+      },
+      {
+        id: 'Q3',
+        title: 'Q3：過 (-2, 6) 且兩截距相等',
+        purpose: '診斷學生設截距式時是否會漏掉「兩截距皆為 0（過原點）」的直線。',
+        concept: '截距式 x/a + y/b = 1 的限制條件 (a ≠ 0, b ≠ 0)',
+        evidence: '能先分類討論「過原點」與「非零截距」兩種情形。',
+        correctIdx: 2,
+        options: ['A 漏過原點', 'B 漏非零截距', 'C 正確共兩條', 'D 截距當距離'],
+        demoCounts: [15, 2, 13, 2],
+        aiAdvice: '將近一半 (47%) 學生只選 (A) 而漏掉過原點直線！建議老師在黑板直接畫出過 (0,0) 與 (-2,6) 的線，問學生：「這條線的 x 截距和 y 截距都是 0，算不算相等？」引發認知衝突。',
+        demoStudents: [
+          { no: '05', name: '周子涵', choice: 'A', ok: false, reason: '設 x/a + y/a = 1 代入 (-2,6) 算出 a=4。' },
+          { no: '12', name: '鄭宇翔', choice: 'C', ok: true, reason: '截距式不能代0，所以另外檢查過原點 (0,0) 那條。' }
+        ]
+      },
+      {
+        id: 'Q4',
+        title: 'Q4：一般式、鉛直線與水平線辨別',
+        purpose: '檢核學生是否能區分「斜率為 0」與「沒有斜率」，以及截距正負號。',
+        concept: '一般式反讀斜率與截距、特殊直線性質',
+        evidence: '知道 x + 5 = 0 沒有斜率，且 y - 2 = 0 斜率為 0、無 x 截距。',
+        correctIdx: 2,
+        options: ['A y截距漏負號', 'B 鉛直線斜率0', 'C 正確 L₃性質', 'D L₁斜率正負錯'],
+        demoCounts: [6, 9, 15, 2],
+        aiAdvice: '28% 學生誤選 (B)，把鉛直線與水平線的斜率搞混。可切到學生版站點 1 按下「設為鉛直線」，讓學生再看一次無定義警告。',
+        demoStudents: [
+          { no: '07', name: '許家豪', choice: 'B', ok: false, reason: 'x=-5 沒有 y，所以斜率是 0 吧？' },
+          { no: '16', name: '謝沛珊', choice: 'C', ok: true, reason: 'L₃ 是水平線 y=2，斜率 0 且不交 x 軸。' }
+        ]
+      },
+      {
+        id: 'Q5',
+        title: 'Q5：一般式係數與象限判別',
+        purpose: '測試學生能否由 ax+by+c=0 轉換出兩截距或斜率來判斷圖形位置。',
+        concept: '由一般式反推斜率 -a/b 與兩截距 -c/a, -c/b',
+        evidence: '能透過正負號判斷 x 截距負、y 截距正必過第二象限。',
+        correctIdx: 3,
+        options: ['A 過原點一三', 'B 一三四象限', 'C 一四象限', 'D 正確 ab<0,ac>0'],
+        demoCounts: [4, 7, 3, 18],
+        aiAdvice: '整體通過率 56%，誤選 (B) 者主要是移項時負號漏掉。建議提醒學生「用特例數字代入畫圖」是最穩的檢查法。',
+        demoStudents: [
+          { no: '01', name: '王小明', choice: 'D', ok: true, reason: '令 a=1, b=-1, c=1 得 x-y+1=0，過 (-1,0) 與 (0,1) 有過第二象限。' },
+          { no: '24', name: '楊雅雯', choice: 'B', ok: false, reason: '斜率算錯正負號。' }
+        ]
+      }
+    ];
+
+    const bankData = [
+      { id: 1, level: 'basic', lbl: '基礎｜108 台東高中', q: '通過點 (2, 5) 且斜率為 2 的直線方程式為？', sol: '2x - y + 1 = 0（由點斜式 y-5=2(x-2) 展開整理）。' },
+      { id: 2, level: 'basic', lbl: '基礎｜108 台東高中', q: '通過兩點 (3, 0) 與 (0, 4) 的直線方程式為？', sol: '4x + 3y - 12 = 0（代截距式 x/3 + y/4 = 1 同乘 12）。' },
+      { id: 3, level: 'basic', lbl: '基礎｜自編基礎題', q: 'L₁: 3x-4y-12=0, L₂: x+5=0, L₃: y-2=0 多選判別', sol: '(A)(C)(E)。L₁斜率3/4、y截距-3、x截距4；L₂鉛直線無斜率；L₃水平線斜率0無x截距。' },
+      { id: 4, level: 'basic', lbl: '基礎｜108 平鎮高中', q: '對於任意實數 a，y = ax + 3 恆過定點？', sol: '(0, 3)（y截距固定為 3）。' },
+      { id: 5, level: 'medium', lbl: '中等｜108 平鎮高中', q: 'x 軸負向交點 OA=3，圍成面積 6，求斜率。', sol: '4/3（A(-3,0)、B(0,4)，斜率 (4-0)/(0-(-3))=4/3）。' },
+      { id: 6, level: 'medium', lbl: '中等｜108 小港高中', q: '過 (2,3) 且第一象限圍成面積 12，求直線。', sol: '3x+2y-12=0（1/2 ab=12 且 2/a+3/b=1 解得 a=4, b=6）。' },
+      { id: 7, level: 'medium', lbl: '中等｜自編經典題', q: '過 (-2,6) 且兩截距相等之所有直線？', sol: 'x+y-4=0 或 3x+y=0（含過原點兩截距皆 0）。' },
+      { id: 8, level: 'medium', lbl: '中等｜108 台中一中', q: 'A(-1,-2), AB:3x-2y=1, BC:y=1, 面積 6, mAC<0。', sol: '-3/2（B(1,1), BC=4 ⇒ C(-3,1)）。' },
+      { id: 9, level: 'medium', lbl: '中等｜108 文華高中', q: 'ax+by+c=0 過第二象限條件多選。', sol: '(1)(2)（a,b,c 同號或 a,c 同號 b 異號）。' },
+      { id: 10, level: 'hard', lbl: '進階｜108 文華高中', q: '過 (-5,3) 在第二象限圍成最小面積？', sol: '30（5/p+3/q=1 配算幾不等式得 pq≥60）。' },
+      { id: 11, level: 'hard', lbl: '進階｜108 台南二中', q: 'y=mx+m-7 與線段 AB 有交點之 m 範圍。', sol: 'm≥3/2 或 m≤-5/2（恆過 P(-1,-7) 且跨過鉛直線 x=-1）。' },
+      { id: 12, level: 'hard', lbl: '學測｜114 學測 A', q: 'P(a,0) 兩線斜率 -4/3, -3/2 面積差 3，求 a。', sol: '(B) 6（(3/4 - 2/3)a² = 3 ⇒ a²=36 ⇒ a=6）。' },
+      { id: 13, level: 'hard', lbl: '學測｜112 學測 A', q: 'L: 5y+(2k-4)x-10k=0 與長方形 OABC 相交多選。', sol: '(A)(C)(E)（D(0,2k), E(10,8-2k), m=(4-2k)/5）。' },
+      { id: 14, level: 'hard', lbl: '學測｜114 學測 B', q: 'y=mx 平分 △ABC 面積，求 m。', sol: '5/6（交 AC 於 P(3/2, 5/4)）。' }
+    ];
+
+    let curTab = 'lesson';
+    let curDashQ = 0;
+    let dataMode = 'demo'; // 'demo' | 'live'
+    let sheetCsvUrl = '';
+    let liveRows = [];
+    let chartInstance = null;
+
+    try {
+      const savedCsv = localStorage.getItem('linear_eq_sheet_csv');
+      if (savedCsv) sheetCsvUrl = savedCsv;
+    } catch (e) {}
+
+    function showToast(msg) {
+      const t = document.getElementById('tToast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 2400);
+    }
+
+    // Tab Switching
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.onclick = () => {
+        curTab = btn.dataset.tab;
+        document.querySelectorAll('.tab-btn').forEach(b => {
+          b.classList.remove('active');
+          b.classList.add('text-slate-600');
+        });
+        btn.classList.add('active');
+        btn.classList.remove('text-slate-600');
+        document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+        document.getElementById('tab-' + curTab).classList.remove('hidden');
+        if (curTab === 'studentPreview') initTeacher3D();
+        if (curTab === 'dashboard') renderDashboard();
+      };
+    });
+
+    // ==========================================
+    // 2. Embedded 3D Student Preview (Tab 3)
+    // ==========================================
+    let t3dInited = false;
+    let tScene, tCamera, tRenderer, tLine, tDot, tTheme = 'night';
+    function initTeacher3D() {
+      if (t3dInited) {
+        onResize3D();
+        return;
+      }
+      t3dInited = true;
+      const box = document.getElementById('teacher-3d-container');
+      tScene = new THREE.Scene();
+      tScene.background = new THREE.Color(0x090d1a);
+      tCamera = new THREE.PerspectiveCamera(50, box.clientWidth / box.clientHeight, 0.1, 100);
+      tCamera.position.set(0, 14, 15);
+      tCamera.lookAt(0, 0, 0);
+
+      tRenderer = new THREE.WebGLRenderer({ antialias: true });
+      tRenderer.setSize(box.clientWidth, box.clientHeight);
+      box.appendChild(tRenderer.domElement);
+
+      tScene.add(new THREE.AmbientLight(0xffffff, 0.7));
+      tScene.add(new THREE.GridHelper(30, 15, 0x38bdf8, 0x1e293b));
+
+      tLine = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.08, 0.08, 30, 8),
+        new THREE.MeshBasicMaterial({ color: 0xf59e0b })
+      );
+      tLine.position.y = 0.1;
+      tScene.add(tLine);
+
+      tDot = new THREE.Mesh(
+        new THREE.SphereGeometry(0.32, 16, 16),
+        new THREE.MeshBasicMaterial({ color: 0xf97316 })
+      );
+      tDot.position.y = 0.25;
+      tScene.add(tDot);
+
+      updatePreviewLine();
+      function loop() {
+        requestAnimationFrame(loop);
+        tRenderer.render(tScene, tCamera);
+      }
+      loop();
+    }
+
+    function onResize3D() {
+      if (!tRenderer) return;
+      const box = document.getElementById('teacher-3d-container');
+      if (box.clientWidth === 0) return;
+      tCamera.aspect = box.clientWidth / box.clientHeight;
+      tCamera.updateProjectionMatrix();
+      tRenderer.setSize(box.clientWidth, box.clientHeight);
+    }
+    window.addEventListener('resize', onResize3D);
+
+    function updatePreviewLine() {
+      const x0 = +document.getElementById('pv_x0').value;
+      const y0 = +document.getElementById('pv_y0').value;
+      const m = +document.getElementById('pv_m').value;
+      document.getElementById('pv_x0_val').textContent = x0;
+      document.getElementById('pv_y0_val').textContent = y0;
+      document.getElementById('pv_m_val').textContent = m;
+
+      const k = +(y0 - m * x0).toFixed(2);
+      document.getElementById('pv_eq1').textContent = `點斜式：y ${y0 >= 0 ? '- ' + y0 : '+ ' + Math.abs(y0)} = ${m}(x ${x0 >= 0 ? '- ' + x0 : '+ ' + Math.abs(x0)})`;
+      document.getElementById('pv_eq2').textContent = `斜截式：y = ${m}x ${k >= 0 ? '+ ' + k : '- ' + Math.abs(k)}`;
+
+      if (tDot && tLine) {
+        tDot.position.set(x0 * 1.5, 0.25, -y0 * 1.5);
+        const p1 = new THREE.Vector3(-10 * 1.5, 0.1, -(m * (-10 - x0) + y0) * 1.5);
+        const p2 = new THREE.Vector3(10 * 1.5, 0.1, -(m * (10 - x0) + y0) * 1.5);
+        const dir = new THREE.Vector3().subVectors(p2, p1);
+        tLine.scale.set(1, dir.length() / 30, 1);
+        tLine.position.copy(p1).add(p2).multiplyScalar(0.5);
+        tLine.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+      }
+    }
+
+    ['pv_x0', 'pv_y0', 'pv_m'].forEach(id => {
+      document.getElementById(id).oninput = updatePreviewLine;
+    });
+
+    document.getElementById('previewThemeBtn').onclick = () => {
+      if (!tScene) return;
+      tTheme = tTheme === 'night' ? 'morning' : 'night';
+      tScene.background = new THREE.Color(tTheme === 'morning' ? 0xdbeafe : 0x090d1a);
+    };
+
+    document.getElementById('loadExtStudentBtn').onclick = () => {
+      const url = document.getElementById('externalStudentUrl').value.trim();
+      if (!url) return;
+      const frame = document.getElementById('extStudentIframe');
+      frame.src = url;
+      frame.classList.remove('hidden');
+      document.getElementById('builtInPreviewBox').classList.add('hidden');
+    };
+
+    // ==========================================
+    // 3. Diagnostic Dashboard (Tab 4)
+    // ==========================================
+    function renderDashboard() {
+      const sel = document.getElementById('dashQSelector');
+      sel.innerHTML = diagMeta.map((q, idx) => `
+        <button data-dq="${idx}" class="dq-btn px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap ${idx === curDashQ ? 'bg-sky-600 text-white' : 'bg-white border border-slate-200 text-slate-700'}">
+          ${q.title}
+        </button>
+      `).join('');
+      sel.querySelectorAll('.dq-btn').forEach(b => {
+        b.onclick = () => { curDashQ = +b.dataset.dq; renderDashboard(); };
+      });
+
+      const q = diagMeta[curDashQ];
+      document.getElementById('dashQMeta').innerHTML = `
+        <div class="text-xs font-bold text-sky-700">${q.title}</div>
+        <div class="text-xs text-slate-600"><strong>設計目的：</strong>${q.purpose}</div>
+        <div class="text-xs text-slate-600"><strong>診斷概念：</strong>${q.concept}</div>
+        <div class="text-xs text-slate-600"><strong>預期證據：</strong>${q.evidence}</div>
+      `;
+
+      let counts = q.demoCounts;
+      let listData = q.demoStudents;
+
+      if (dataMode === 'live' && liveRows.length > 0) {
+        const filtered = liveRows.filter(r => r.questionId === q.id);
+        const cArr = [0, 0, 0, 0];
+        filtered.forEach(r => {
+          const idx = ['A', 'B', 'C', 'D'].indexOf(r.choiceLabel);
+          if (idx >= 0) cArr[idx]++;
+        });
+        counts = cArr;
+        listData = filtered.map(r => ({
+          no: r.studentNo, name: r.studentName, choice: r.choiceLabel,
+          ok: r.isCorrect === 'true' || r.isCorrect === true,
+          reason: r.reason
+        }));
+      }
+
+      if (chartInstance) chartInstance.destroy();
+      const ctx = document.getElementById('diagChart').getContext('2d');
+      chartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: q.options,
+          datasets: [{
+            label: '作答人數',
+            data: counts,
+            backgroundColor: q.options.map((_, i) => i === q.correctIdx ? '#10b981' : '#f43f5e'),
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+        }
+      });
+
+      document.getElementById('dashAiInsight').innerHTML = `
+        <p>${q.aiAdvice}</p>
+        <p class="text-[11px] text-indigo-700">目前顯示：${dataMode === 'demo' ? '模擬班級展示數據與預設診斷規則' : '真實 Google 試算表即時數據'}</p>
+      `;
+
+      const listEl = document.getElementById('dashStudentList');
+      if (listData.length === 0) {
+        listEl.innerHTML = '<div class="text-slate-400 py-4 text-center">尚無此題真實作答紀錄，請學生掃 QR Code 作答後重新整理。</div>';
+      } else {
+        listEl.innerHTML = listData.map(s => `
+          <div class="p-2.5 rounded-xl border ${s.ok ? 'bg-emerald-50 border-emerald-200' : 'bg-rose-50 border-rose-200'}">
+            <div class="flex items-center justify-between font-bold mb-0.5">
+              <span>${s.no}號 ${s.name}</span>
+              <span class="${s.ok ? 'text-emerald-700' : 'text-rose-700'}">選 (${s.choice}) ${s.ok ? '✓ 正確' : '✕ 迷思待釐清'}</span>
+            </div>
+            <div class="text-slate-700">理由：${s.reason}</div>
+          </div>
+        `).join('');
+      }
+    }
+
+    document.getElementById('modeDemoBtn').onclick = () => {
+      dataMode = 'demo';
+      document.getElementById('modeDemoBtn').className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white';
+      document.getElementById('modeLiveBtn').className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700';
+      document.getElementById('connStatusBadge').textContent = '● 模擬展示模式（內建 32 位班級範例資料）';
+      renderDashboard();
+    };
+
+    document.getElementById('modeLiveBtn').onclick = async () => {
+      if (!sheetCsvUrl) {
+        document.getElementById('sheetModal').classList.remove('hidden');
+        showToast('請先填入 Google 試算表公開 CSV 網址');
+        return;
+      }
+      await fetchLiveSheet();
+    };
+
+    async function fetchLiveSheet() {
+      try {
+        const res = await fetch(sheetCsvUrl);
+        const text = await res.text();
+        const lines = text.trim().split('\n').slice(1);
+        liveRows = lines.map(line => {
+          const cols = line.split(',').map(c => c.replace(/^"|"$/g, '').trim());
+          return {
+            timestamp: cols[0], studentNo: cols[1], studentName: cols[2],
+            questionId: cols[3], choiceLabel: cols[4], isCorrect: cols[5], reason: cols[6]
+          };
+        });
+        dataMode = 'live';
+        document.getElementById('modeLiveBtn').className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white';
+        document.getElementById('modeDemoBtn').className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700';
+        document.getElementById('connStatusBadge').textContent = `● 已連線 Google 試算表（共 ${liveRows.length} 筆作答）`;
+        renderDashboard();
+        showToast('已同步最新 Google 試算表作答資料！');
+      } catch (e) {
+        showToast('讀取試算表失敗，請確認網址已「發布到網路 (CSV)」');
+      }
+    }
+
+    // ==========================================
+    // 4. Solutions Bank (Tab 5)
+    // ==========================================
+    function renderTeacherBank(filter = 'all') {
+      const list = filter === 'all' ? bankData : bankData.filter(b => b.level === filter);
+      document.getElementById('tBankList').innerHTML = list.map(b => `
+        <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 space-y-1.5">
+          <div class="font-bold text-sky-700">第 ${b.id} 題｜${b.lbl}</div>
+          <div class="text-slate-800">${b.q}</div>
+          <div class="text-rose-700 font-medium bg-white p-2 rounded-lg border border-slate-200">詳解：${b.sol}</div>
+        </div>
+      `).join('');
+    }
+    renderTeacherBank();
+
+    document.querySelectorAll('.t-filter').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.t-filter').forEach(b => {
+          b.className = 't-filter px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700';
+        });
+        btn.className = 't-filter px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-900 text-white';
+        renderTeacherBank(btn.dataset.lvl);
+      };
+    });
+
+    // Modals
+    document.getElementById('openQrModalBtn').onclick = () => document.getElementById('qrModal').classList.remove('hidden');
+    document.getElementById('closeQrModalBtn').onclick = () => document.getElementById('qrModal').classList.add('hidden');
+    document.getElementById('genQrBtn').onclick = () => {
+      const u = encodeURIComponent(document.getElementById('qrUrlInput').value.trim());
+      document.getElementById('qrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${u}`;
+    };
+
+    document.getElementById('openSheetModalBtn').onclick = () => {
+      document.getElementById('sheetCsvInput').value = sheetCsvUrl;
+      document.getElementById('sheetModal').classList.remove('hidden');
+    };
+    document.getElementById('closeSheetModalBtn').onclick = () => document.getElementById('sheetModal').classList.add('hidden');
+    document.getElementById('saveSheetCsvBtn').onclick = async () => {
+      sheetCsvUrl = document.getElementById('sheetCsvInput').value.trim();
+      try { localStorage.setItem('linear_eq_sheet_csv', sheetCsvUrl); } catch (e) {}
+      document.getElementById('sheetModal').classList.add('hidden');
+      if (sheetCsvUrl) await fetchLiveSheet();
+    };
+  </script>
+</body>
+</html>
