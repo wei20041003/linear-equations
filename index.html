@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>直線方程式探索世界｜學生互動學習版</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
@@ -46,6 +49,8 @@
     input[type="range"] {
       accent-color: #38bdf8;
     }
+    .katex { font-size: 1.02em; }
+    .katex-display { margin: 0.4em 0; }
   </style>
 </head>
 <body>
@@ -225,110 +230,110 @@
       {
         id: 'Q1',
         tag: '重點一｜點斜式反讀與點在線上',
-        prompt: '已知直線 L : y + 2 = -3(x - 1)，下列敘述何者正確？',
+        prompt: '已知直線 $L : y + 2 = -3(x - 1)$，下列敘述何者正確？',
         options: [
-          '(A) 過定點 (1, 2)，斜率為 -3',
-          '(B) 過定點 (1, -2)，斜率為 -3，且點 (0, 1) 在 L 上',
-          '(C) 過定點 (-1, -2)，斜率為 -3',
-          '(D) 過定點 (1, -2)，斜率為 3，且點 (0, 1) 不在 L 上'
+          '(A) 過定點 $(1, 2)$，斜率為 $-3$',
+          '(B) 過定點 $(1, -2)$，斜率為 $-3$，且點 $(0, 1)$ 在 $L$ 上',
+          '(C) 過定點 $(-1, -2)$，斜率為 $-3$',
+          '(D) 過定點 $(1, -2)$，斜率為 $3$，且點 $(0, 1)$ 不在 $L$ 上'
         ],
         correct: 1,
         misconceptions: {
-          0: '注意看 y + 2 要改寫成 y - (-2)，所以 y₀ 是 -2 而不是 +2 喔！',
-          2: 'x - 1 對應的 x 坐標是 +1，y + 2 才需要變號成 -2。',
-          3: '等號右邊括號外的係數 -3 就是斜率，不需要變號。'
+          0: '注意看 $y + 2$ 要改寫成 $y - (-2)$，所以 $y_0 = -2$ 而不是 $+2$ 喔！',
+          2: '$x - 1$ 對應的 $x$ 坐標是 $+1$，$y + 2$ 才需要變號成 $-2$。',
+          3: '等號右邊括號外的係數 $-3$ 就是斜率 $m$，不需要變號。'
         },
-        explanation: '改寫為 y - (-2) = -3(x - 1)，可知過定點 (1, -2)、斜率為 -3；將 (0, 1) 代入得左邊 1+2=3、右邊 -3(0-1)=3，兩邊相等，故 (0, 1) 在直線 L 上。'
+        explanation: '改寫為 $y - (-2) = -3(x - 1)$，可知過定點 $(1, -2)$、斜率 $m = -3$；將 $(0, 1)$ 代入得左式 $1+2=3$、右式 $-3(0-1)=3$，兩邊相等，故 $(0, 1)$ 在直線 $L$ 上。'
       },
       {
         id: 'Q2',
-        tag: '重點二｜小心 x 截距陷阱（隨堂練習 2）',
-        prompt: '求斜率為 -1/2 且「x 截距為 4」的直線方程式（化為一般式）：',
+        tag: '重點二｜小心 $x$ 截距陷阱（隨堂練習 2）',
+        prompt: '求斜率為 $-\\frac{1}{2}$ 且「$x$ 截距為 $4$」的直線方程式（化為一般式）：',
         options: [
-          '(A) x + 2y - 8 = 0（誤代成 y = -1/2 x + 4）',
-          '(B) x + 2y - 4 = 0',
-          '(C) x - 2y - 4 = 0',
-          '(D) 2x + y - 8 = 0'
+          '(A) $x + 2y - 8 = 0$（誤代成 $y = -\\frac{1}{2}x + 4$）',
+          '(B) $x + 2y - 4 = 0$',
+          '(C) $x - 2y - 4 = 0$',
+          '(D) $2x + y - 8 = 0$'
         ],
         correct: 1,
         misconceptions: {
-          0: '抓到常見迷思！題目給的是「x 截距為 4」，代表過 (4, 0)，不是 y 截距 (0, 4)，不能直接寫 y = -1/2 x + 4！',
-          2: '代入點斜式 y - 0 = -1/2(x - 4) 同乘 2 後，移項時注意正負號：2y = -x + 4 → x + 2y - 4 = 0。',
-          3: '斜率是 -1/2 不是 -2，再確認一次點斜式係數喔！'
+          0: '抓到常見迷思！題目給的是「$x$ 截距為 $4$」，代表過 $(4, 0)$，不是 $y$ 截距 $(0, 4)$，不能直接寫 $y = -\\frac{1}{2}x + 4$！',
+          2: '代入點斜式 $y - 0 = -\\frac{1}{2}(x - 4)$ 同乘 $2$ 後，移項時注意正負號：$2y = -x + 4 \\Rightarrow x + 2y - 4 = 0$。',
+          3: '斜率是 $-\\frac{1}{2}$ 不是 $-2$，再確認一次點斜式係數喔！'
         },
-        explanation: 'x 截距為 4 代表直線通過點 (4, 0)。代入點斜式 y - 0 = -1/2(x - 4) ⇒ 2y = -x + 4 ⇒ x + 2y - 4 = 0。'
+        explanation: '$x$ 截距為 $4$ 代表直線通過點 $(4, 0)$。代入點斜式 $y - 0 = -\\frac{1}{2}(x - 4) \\Rightarrow 2y = -x + 4 \\Rightarrow x + 2y - 4 = 0$。'
       },
       {
         id: 'Q3',
         tag: '重點二｜截距相等與過原點陷阱（試題庫第 7 題）',
-        prompt: '已知直線 L 通過點 P(-2, 6)，且在 x 軸與 y 軸上的「截距相等」，求直線 L 的所有可能方程式？',
+        prompt: '已知直線 $L$ 通過點 $P(-2, 6)$，且在 $x$ 軸與 $y$ 軸上的「截距相等」，求直線 $L$ 的所有可能方程式？',
         options: [
-          '(A) 只有一條：x + y - 4 = 0',
-          '(B) 只有一條：3x + y = 0',
-          '(C) 兩條：x + y - 4 = 0 或 3x + y = 0',
-          '(D) 兩條：x + y - 4 = 0 或 x - y + 8 = 0'
+          '(A) 只有一條：$x + y - 4 = 0$',
+          '(B) 只有一條：$3x + y = 0$',
+          '(C) 兩條：$x + y - 4 = 0$ 或 $3x + y = 0$',
+          '(D) 兩條：$x + y - 4 = 0$ 或 $x - y + 8 = 0$'
         ],
         correct: 2,
         misconceptions: {
-          0: '小心！設截距式 x/a + y/a = 1 時已經預設 a ≠ 0，會自動漏掉「兩截距皆為 0（過原點）」的直線！',
-          1: '除了過原點的 3x + y = 0 之外，還有兩截距同為非零常數 a 的直線 x + y - 4 = 0。',
+          0: '小心！設截距式 $\\frac{x}{a} + \\frac{y}{a} = 1$ 時已經預設 $a \\neq 0$，會自動漏掉「兩截距皆為 $0$（過原點）」的直線！',
+          1: '除了過原點的 $3x + y = 0$ 之外，還有兩截距同為非零常數 $a$ 的直線 $x + y - 4 = 0$。',
           3: '題目說「截距相等」（同正負），不是「截距距離相等（差負號）」，請注意截距是有正負號的坐標值！'
         },
-        explanation: '情形一（兩截距皆不為 0）：設 x/a + y/a = 1，代 (-2, 6) 得 a = 4 ⇒ x + y - 4 = 0。情形二（兩截距皆為 0，即過原點）：過 (0,0) 與 (-2,6)，斜率 -3 ⇒ 3x + y = 0。共 2 條！'
+        explanation: '情形一（兩截距皆不為 $0$）：設 $\\frac{x}{a} + \\frac{y}{a} = 1$，代 $(-2, 6)$ 得 $a = 4 \\Rightarrow x + y - 4 = 0$。情形二（兩截距皆為 $0$，即過原點）：過 $(0,0)$ 與 $(-2,6)$，斜率 $-3 \\Rightarrow 3x + y = 0$。共 $2$ 條！'
       },
       {
         id: 'Q4',
         tag: '重點三｜一般式、水平線與鉛直線（試題庫第 3 題改編）',
-        prompt: '已知三條直線 L₁: 3x - 4y - 12 = 0、L₂: x + 5 = 0、L₃: y - 2 = 0，下列敘述何者「正確」？',
+        prompt: '已知三條直線 $L_1: 3x - 4y - 12 = 0$、$L_2: x + 5 = 0$、$L_3: y - 2 = 0$，下列敘述何者「正確」？',
         options: [
-          '(A) L₁ 的 y 截距為 3',
-          '(B) L₂ 的斜率為 0，且 x 截距為 -5',
-          '(C) L₃ 的斜率為 0，且沒有 x 截距',
-          '(D) L₁ 的斜率為 -3/4'
+          '(A) $L_1$ 的 $y$ 截距為 $3$',
+          '(B) $L_2$ 的斜率為 $0$，且 $x$ 截距為 $-5$',
+          '(C) $L_3$ 的斜率為 $0$，且沒有 $x$ 截距',
+          '(D) $L_1$ 的斜率為 $-\\frac{3}{4}$'
         ],
         correct: 2,
         misconceptions: {
-          0: 'L₁ 整理為 y = 3/4 x - 3，y 截距是 -3（常漏負號！）。',
-          1: 'L₂ : x = -5 是鉛直線，「沒有斜率」，不是斜率為 0！水平線才是斜率為 0。',
-          3: '3x - 4y - 12 = 0 移項得 4y = 3x - 12 ⇒ y = 3/4 x - 3，斜率是 +3/4。'
+          0: '$L_1$ 整理為 $y = \\frac{3}{4}x - 3$，$y$ 截距是 $-3$（常漏負號！）。',
+          1: '$L_2 : x = -5$ 是鉛直線，「沒有斜率」，不是斜率為 $0$！水平線才是斜率為 $0$。',
+          3: '$3x - 4y - 12 = 0$ 移項得 $4y = 3x - 12 \\Rightarrow y = \\frac{3}{4}x - 3$，斜率是 $+\\frac{3}{4}$。'
         },
-        explanation: 'L₁: y = 3/4 x - 3（斜率 3/4、y 截距 -3）；L₂: x = -5（鉛直線無斜率）；L₃: y = 2（水平線斜率為 0，與 x 軸平行故無 x 截距）。故 (C) 正確！'
+        explanation: '$L_1: y = \\frac{3}{4}x - 3$（斜率 $\\frac{3}{4}$、$y$ 截距 $-3$）；$L_2: x = -5$（鉛直線無斜率）；$L_3: y = 2$（水平線斜率為 $0$，與 $x$ 軸平行故無 $x$ 截距）。故 (C) 正確！'
       },
       {
         id: 'Q5',
         tag: '重點三｜一般式係數判別象限（試題庫第 9 題）',
-        prompt: '若直線 L : ax + by + c = 0 滿足下列哪一組條件，則 L「會」通過第二象限？',
+        prompt: '若直線 $L : ax + by + c = 0$ 滿足下列哪一組條件，則 $L$「會」通過第二象限？',
         options: [
-          '(A) c = 0, ab < 0',
-          '(B) ab < 0, bc > 0',
-          '(C) b = 0, ac < 0',
-          '(D) ab < 0, ac > 0'
+          '(A) $c = 0,\\; ab < 0$',
+          '(B) $ab < 0,\\; bc > 0$',
+          '(C) $b = 0,\\; ac < 0$',
+          '(D) $ab < 0,\\; ac > 0$'
         ],
         correct: 3,
         misconceptions: {
-          0: 'c = 0 過原點，且 ab < 0 表示斜率 -a/b > 0，僅通過第一、三象限。',
-          1: 'b, c 同號且 a 異號 ⇒ x 截距 -c/a > 0、y 截距 -c/b < 0，通過一、三、四象限。',
-          2: 'b = 0 且 ac < 0 ⇒ x = -c/a > 0，為 y 軸右側鉛直線，僅過一、四象限。'
+          0: '$c = 0$ 過原點，且 $ab < 0$ 表示斜率 $-\\frac{a}{b} > 0$，僅通過第一、三象限。',
+          1: '$b, c$ 同號且 $a$ 異號 $\\Rightarrow$ $x$ 截距 $-\\frac{c}{a} > 0$、$y$ 截距 $-\\frac{c}{b} < 0$，通過一、三、四象限。',
+          2: '$b = 0$ 且 $ac < 0 \\Rightarrow x = -\\frac{c}{a} > 0$，為 $y$ 軸右側鉛直線，僅過一、四象限。'
         },
-        explanation: 'ab < 0 且 ac > 0 表示 a, c 同號且 b 異號 ⇒ x 截距 -c/a < 0、y 截距 -c/b > 0，直線通過第一、二、三象限，故選 (D)！'
+        explanation: '$ab < 0$ 且 $ac > 0$ 表示 $a, c$ 同號且 $b$ 異號 $\\Rightarrow$ $x$ 截距 $-\\frac{c}{a} < 0$、$y$ 截距 $-\\frac{c}{b} > 0$，直線通過第一、二、三象限，故選 (D)！'
       }
     ];
 
     const questionBank = [
-      { id: 1, level: 'basic', levelLabel: '基礎', src: '108 台東高中', q: '通過點 (2, 5) 且斜率為 2 的直線方程式為？', ans: '2x - y + 1 = 0（或 y = 2x + 1）', sol: '由點斜式：y - 5 = 2(x - 2) ⇒ y - 5 = 2x - 4 ⇒ 2x - y + 1 = 0。' },
-      { id: 2, level: 'basic', levelLabel: '基礎', src: '108 台東高中', q: '通過兩點 (3, 0) 與 (0, 4) 的直線方程式為？', ans: '4x + 3y - 12 = 0', sol: '兩點即為 x 截距 3 與 y 截距 4（皆不為 0），代入截距式 x/3 + y/4 = 1，同乘 12 得 4x + 3y - 12 = 0。' },
-      { id: 3, level: 'basic', levelLabel: '基礎', src: '自編基礎題', q: '（多選）L₁: 3x - 4y - 12 = 0、L₂: x + 5 = 0、L₃: y - 2 = 0，選出正確選項：(A) L₁斜率 3/4 (B) L₁ y截距 3 (C) L₁ x截距 4 (D) L₂斜率 0 且 x截距 -5 (E) L₃斜率 0 且無 x截距', ans: '(A)(C)(E)', sol: 'L₁: y = 3/4 x - 3，斜率 3/4、y 截距 -3、x 截距 4；L₂ 鉛直線無斜率；L₃ 水平線斜率 0 且無 x 截距。' },
-      { id: 4, level: 'basic', levelLabel: '基礎', src: '108 平鎮高中', q: '對於任意實數 a 而言，直線 y = ax + 3 恆過一定點，此定點為？', ans: '(0, 3)', sol: '不論斜率 a 如何變化，斜截式的 y 截距固定為 3（令 x = 0 得 y = 3），故恆過定點 (0, 3)。' },
-      { id: 5, level: 'medium', levelLabel: '中等', src: '108 平鎮高中', q: '直線 L 交 x 軸負向於 A，且 OA = 3，與兩坐標軸圍成三角形面積為 6（圖形通過第一、二、三象限），則 L 斜率為？', ans: '4/3', sol: 'A(-3, 0)，設 y 軸正向交點 B(0, b) (b>0)。面積 1/2 × 3 × b = 6 ⇒ b = 4。斜率 m = (4-0)/(0-(-3)) = 4/3。' },
-      { id: 6, level: 'medium', levelLabel: '中等', src: '108 小港高中', q: '直線 L 通過點 A(2, 3)，且與兩坐標軸在第一象限圍成的三角形面積為 12，求 L 方程式。', ans: '3x + 2y - 12 = 0', sol: '設 x/a + y/b = 1 (a,b>0)，1/2 ab = 12 ⇒ b = 24/a。代入 (2,3) 得 2/a + a/8 = 1 ⇒ a² - 8a + 16 = 0 ⇒ a = 4, b = 6 ⇒ 3x + 2y - 12 = 0。' },
-      { id: 7, level: 'medium', levelLabel: '中等', src: '自編經典題', q: '已知直線 L 通過點 P(-2, 6)，且在 x 軸與 y 軸上的截距相等，求 L 所有可能方程式。', ans: 'x + y - 4 = 0 或 3x + y = 0', sol: '情形一（非零截距）：x/a + y/a = 1 代 (-2,6) ⇒ a=4 ⇒ x+y-4=0；情形二（皆為0過原點）：過 (0,0) 與 (-2,6) ⇒ y=-3x ⇒ 3x+y=0。' },
-      { id: 8, level: 'medium', levelLabel: '中等', src: '108 台中一中', q: '已知 A(-1, -2)，直線 AB: 3x - 2y = 1，直線 BC: y = 1。若 △ABC 面積為 6 且 AC 斜率為負，求 AC 斜率。', ans: '-3/2', sol: 'y=1 代入 3x-2y=1 得 B(1, 1)。A 到 y=1 高度為 3，由面積 1/2·BC·3=6 得 BC=4。設 C(t,1) 得 t=5 或 -3；取斜率為負者 C(-3,1)，mAC = (1-(-2))/(-3-(-1)) = -3/2。' },
-      { id: 9, level: 'medium', levelLabel: '中等', src: '108 文華高中', q: '（多選）L: ax + by + c = 0 在哪些條件下可能過第二象限？(1) ac>0, bc>0 (2) ab<0, ac>0 (3) c=0, ab<0 (4) ab<0, bc>0 (5) b=0, ac<0', ans: '(1)(2)', sol: '(1) a,b,c 同號 ⇒ 兩截距皆負，過二三四象限；(2) a,c 同號 b 異號 ⇒ x截距負、y截距正，過一二三象限；其餘皆不過第二象限。' },
-      { id: 10, level: 'hard', levelLabel: '進階', src: '108 文華高中', q: '直線過點 (-5, 3)，在第二象限內與兩坐標軸所圍成三角形面積最小為多少？', ans: '30', sol: '設 x/(-p) + y/q = 1 (p,q>0)，代 (-5,3) 得 5/p + 3/q = 1。由算幾不等式 1 ≥ 2√(15/pq) ⇒ pq ≥ 60，面積 1/2 pq ≥ 30。' },
-      { id: 11, level: 'hard', levelLabel: '進階', src: '108 台南二中', q: '已知 A(5, 2)、B(-3, -2)，若直線 y = mx + m - 7 和線段 AB 有交點，求實數 m 的範圍。', ans: 'm ≥ 3/2 或 m ≤ -5/2', sol: '整理成點斜式 y - (-7) = m(x - (-1))，恆過 P(-1, -7)。算 mPA = 3/2, mPB = -5/2；因鉛直線 x = -1 穿過線段 AB，故 m ≥ 3/2 或 m ≤ -5/2。' },
-      { id: 12, level: 'hard', levelLabel: '學測', src: '114 學測 A', q: 'P(a, 0) (a>0)，L₁, L₂ 過 P 斜率為 -4/3, -3/2，與兩軸圍成兩直角三角形面積差為 3，a 為何？ (A)3√2 (B)6 (C)6√2 (D)9 (E)8√2', ans: '(B) 6', sol: 'L₁ y截距 4a/3 ⇒ △₁ = 2a²/3；L₂ y截距 3a/2 ⇒ △₂ = 3a²/4。面積差 (3/4 - 2/3)a² = a²/12 = 3 ⇒ a² = 36 ⇒ a = 6。' },
-      { id: 13, level: 'hard', levelLabel: '學測', src: '112 學測 A', q: '（多選）L: 5y+(2k-4)x-10k=0，長方形 O(0,0), A(10,0), B(10,6), C(0,6)，L 交 OC, AB 於 D, E。選出正確項：(A)k=4過A (B)過C則斜率-5/2 (C)D在OC上則0≤k≤3 (D)k=1/2則DE在長方形內 (E)DE在長方形內則斜率可為 3/10', ans: '(A)(C)(E)', sol: 'D(0, 2k), E(10, 8-2k), m=(4-2k)/5。(A) k=4 時 E(10,0)=A 正確；(B) 過C⇒k=3⇒m=-2/5；(C) 0≤2k≤6⇒0≤k≤3；(D) k=1/2 時 E(10,7) 超出；(E) 1≤k≤3 ⇒ -2/5≤m≤2/5，3/10 在內。' },
-      { id: 14, level: 'hard', levelLabel: '學測', src: '114 學測 B', q: '三點 A(0, 2)、B(-1, 0)、C(4, 0)。若直線 y = mx 將 △ABC 分成面積相等的兩部分，則 m = ？', ans: '5/6', sol: '△ABC 面積 = 5，半面積 5/2。右側 △AOC 面積 4 > 5/2，故 y=mx 交 AC 於 P(x₀, y₀)。由 △POC 面積 1/2·4·y₀ = 5/2 ⇒ y₀ = 5/4；AC 截距式 x+2y=4 ⇒ x₀ = 3/2 ⇒ m = 5/6。' }
+      { id: 1, level: 'basic', levelLabel: '基礎', src: '108 台東高中', q: '通過點 $(2, 5)$ 且斜率為 $2$ 的直線方程式為？', ans: '$2x - y + 1 = 0$（或 $y = 2x + 1$）', sol: '由點斜式：$y - 5 = 2(x - 2) \\Rightarrow y - 5 = 2x - 4 \\Rightarrow 2x - y + 1 = 0$。' },
+      { id: 2, level: 'basic', levelLabel: '基礎', src: '108 台東高中', q: '通過兩點 $(3, 0)$ 與 $(0, 4)$ 的直線方程式為？', ans: '$4x + 3y - 12 = 0$', sol: '兩點即為 $x$ 截距 $3$ 與 $y$ 截距 $4$（皆不為 $0$），代入截距式 $\\frac{x}{3} + \\frac{y}{4} = 1$，同乘 $12$ 得 $4x + 3y - 12 = 0$。' },
+      { id: 3, level: 'basic', levelLabel: '基礎', src: '自編基礎題', q: '（多選）$L_1: 3x - 4y - 12 = 0$、$L_2: x + 5 = 0$、$L_3: y - 2 = 0$，選出正確選項：(A) $L_1$ 斜率 $\\frac{3}{4}$ (B) $L_1$ 的 $y$ 截距 $3$ (C) $L_1$ 的 $x$ 截距 $4$ (D) $L_2$ 斜率 $0$ 且 $x$ 截距 $-5$ (E) $L_3$ 斜率 $0$ 且無 $x$ 截距', ans: '(A)(C)(E)', sol: '$L_1: y = \\frac{3}{4}x - 3$，斜率 $\\frac{3}{4}$、$y$ 截距 $-3$、$x$ 截距 $4$；$L_2$ 鉛直線無斜率；$L_3$ 水平線斜率 $0$ 且無 $x$ 截距。' },
+      { id: 4, level: 'basic', levelLabel: '基礎', src: '108 平鎮高中', q: '對於任意實數 $a$ 而言，直線 $y = ax + 3$ 恆過一定點，此定點為？', ans: '$(0, 3)$', sol: '不論斜率 $a$ 如何變化，斜截式的 $y$ 截距固定為 $3$（令 $x = 0$ 得 $y = 3$），故恆過定點 $(0, 3)$。' },
+      { id: 5, level: 'medium', levelLabel: '中等', src: '108 平鎮高中', q: '直線 $L$ 交 $x$ 軸負向於 $A$，且 $\\overline{OA} = 3$，與兩坐標軸圍成三角形面積為 $6$（圖形通過第一、二、三象限），則 $L$ 斜率為？', ans: '$\\frac{4}{3}$', sol: '$A(-3, 0)$，設 $y$ 軸正向交點 $B(0, b)$（$b > 0$）。面積 $\\frac{1}{2} \\times 3 \\times b = 6 \\Rightarrow b = 4$。斜率 $m = \\frac{4-0}{0-(-3)} = \\frac{4}{3}$。' },
+      { id: 6, level: 'medium', levelLabel: '中等', src: '108 小港高中', q: '直線 $L$ 通過點 $A(2, 3)$，且與兩坐標軸在第一象限圍成的三角形面積為 $12$，求 $L$ 方程式。', ans: '$3x + 2y - 12 = 0$', sol: '設 $\\frac{x}{a} + \\frac{y}{b} = 1\\;(a,b>0)$，$\\frac{1}{2}ab = 12 \\Rightarrow b = \\frac{24}{a}$。代入 $(2,3)$ 得 $\\frac{2}{a} + \\frac{a}{8} = 1 \\Rightarrow a^2 - 8a + 16 = 0 \\Rightarrow a = 4,\\; b = 6 \\Rightarrow 3x + 2y - 12 = 0$。' },
+      { id: 7, level: 'medium', levelLabel: '中等', src: '自編經典題', q: '已知直線 $L$ 通過點 $P(-2, 6)$，且在 $x$ 軸與 $y$ 軸上的截距相等，求 $L$ 所有可能方程式。', ans: '$x + y - 4 = 0$ 或 $3x + y = 0$', sol: '情形一（非零截距）：$\\frac{x}{a} + \\frac{y}{a} = 1$ 代 $(-2,6) \\Rightarrow a=4 \\Rightarrow x+y-4=0$；情形二（皆為 $0$ 過原點）：過 $(0,0)$ 與 $(-2,6) \\Rightarrow y=-3x \\Rightarrow 3x+y=0$。' },
+      { id: 8, level: 'medium', levelLabel: '中等', src: '108 台中一中', q: '已知 $A(-1, -2)$，直線 $AB: 3x - 2y = 1$，直線 $BC: y = 1$。若 $\\triangle ABC$ 面積為 $6$ 且 $AC$ 斜率為負，求 $AC$ 斜率。', ans: '$-\\frac{3}{2}$', sol: '$y=1$ 代入 $3x-2y=1$ 得 $B(1, 1)$。$A$ 到 $y=1$ 高度為 $3$，由面積 $\\frac{1}{2} \\cdot \\overline{BC} \\cdot 3 = 6$ 得 $\\overline{BC}=4$。設 $C(t,1)$ 得 $t=5$ 或 $-3$；取斜率為負者 $C(-3,1)$，$m_{AC} = \\frac{1-(-2)}{-3-(-1)} = -\\frac{3}{2}$。' },
+      { id: 9, level: 'medium', levelLabel: '中等', src: '108 文華高中', q: '（多選）$L: ax + by + c = 0$ 在哪些條件下可能過第二象限？(1) $ac>0, bc>0$ (2) $ab<0, ac>0$ (3) $c=0, ab<0$ (4) $ab<0, bc>0$ (5) $b=0, ac<0$', ans: '(1)(2)', sol: '(1) $a,b,c$ 同號 $\\Rightarrow$ 兩截距皆負，過二、三、四象限；(2) $a,c$ 同號 $b$ 異號 $\\Rightarrow$ $x$ 截距負、$y$ 截距正，過一、二、三象限；其餘皆不過第二象限。' },
+      { id: 10, level: 'hard', levelLabel: '進階', src: '108 文華高中', q: '直線過點 $(-5, 3)$，在第二象限內與兩坐標軸所圍成三角形面積最小為多少？', ans: '$30$', sol: '設 $\\frac{x}{-p} + \\frac{y}{q} = 1\\;(p,q>0)$，代 $(-5,3)$ 得 $\\frac{5}{p} + \\frac{3}{q} = 1$。由算幾不等式 $1 \\ge 2\\sqrt{\\frac{15}{pq}} \\Rightarrow pq \\ge 60$，面積 $\\frac{1}{2}pq \\ge 30$。' },
+      { id: 11, level: 'hard', levelLabel: '進階', src: '108 台南二中', q: '已知 $A(5, 2)$、$B(-3, -2)$，若直線 $y = mx + m - 7$ 和線段 $AB$ 有交點，求實數 $m$ 的範圍。', ans: '$m \\ge \\frac{3}{2}$ 或 $m \\le -\\frac{5}{2}$', sol: '整理成點斜式 $y - (-7) = m(x - (-1))$，恆過 $P(-1, -7)$。算 $m_{PA} = \\frac{3}{2},\\; m_{PB} = -\\frac{5}{2}$；因鉛直線 $x = -1$ 穿過線段 $AB$，故 $m \\ge \\frac{3}{2}$ 或 $m \\le -\\frac{5}{2}$。' },
+      { id: 12, level: 'hard', levelLabel: '學測', src: '114 學測 A', q: '$P(a, 0)\\;(a>0)$，$L_1, L_2$ 過 $P$ 斜率為 $-\\frac{4}{3}, -\\frac{3}{2}$，與兩軸圍成兩直角三角形面積差為 $3$，$a$ 為何？ (A) $3\\sqrt{2}$ (B) $6$ (C) $6\\sqrt{2}$ (D) $9$ (E) $8\\sqrt{2}$', ans: '(B) $6$', sol: '$L_1$ 的 $y$ 截距 $\\frac{4a}{3} \\Rightarrow \\triangle_1 = \\frac{2a^2}{3}$；$L_2$ 的 $y$ 截距 $\\frac{3a}{2} \\Rightarrow \\triangle_2 = \\frac{3a^2}{4}$。面積差 $(\\frac{3}{4} - \\frac{2}{3})a^2 = \\frac{a^2}{12} = 3 \\Rightarrow a^2 = 36 \\Rightarrow a = 6$。' },
+      { id: 13, level: 'hard', levelLabel: '學測', src: '112 學測 A', q: '（多選）$L: 5y+(2k-4)x-10k=0$，長方形 $O(0,0), A(10,0), B(10,6), C(0,6)$，$L$ 交 $OC, AB$ 於 $D, E$。選出正確項：(A) $k=4$ 過 $A$ (B) 過 $C$ 則斜率 $-\\frac{5}{2}$ (C) $D$ 在 $OC$ 上則 $0 \\le k \\le 3$ (D) $k=\\frac{1}{2}$ 則 $DE$ 在長方形內 (E) $DE$ 在長方形內則斜率可為 $\\frac{3}{10}$', ans: '(A)(C)(E)', sol: '$D(0, 2k),\\; E(10, 8-2k),\\; m=\\frac{4-2k}{5}$。(A) $k=4$ 時 $E(10,0)=A$ 正確；(B) 過 $C \\Rightarrow k=3 \\Rightarrow m=-\\frac{2}{5}$；(C) $0 \\le 2k \\le 6 \\Rightarrow 0 \\le k \\le 3$；(D) $k=\\frac{1}{2}$ 時 $E(10,7)$ 超出；(E) $1 \\le k \\le 3 \\Rightarrow -\\frac{2}{5} \\le m \\le \\frac{2}{5}$，$\\frac{3}{10}$ 在內。' },
+      { id: 14, level: 'hard', levelLabel: '學測', src: '114 學測 B', q: '三點 $A(0, 2)$、$B(-1, 0)$、$C(4, 0)$。若直線 $y = mx$ 將 $\\triangle ABC$ 分成面積相等的兩部分，則 $m = $？', ans: '$\\frac{5}{6}$', sol: '$\\triangle ABC$ 面積 $= 5$，半面積 $\\frac{5}{2}$。右側 $\\triangle AOC$ 面積 $4 > \\frac{5}{2}$，故 $y=mx$ 交 $AC$ 於 $P(x_0, y_0)$。由 $\\triangle POC$ 面積 $\\frac{1}{2}\\cdot 4\\cdot y_0 = \\frac{5}{2} \\Rightarrow y_0 = \\frac{5}{4}$；$AC$ 截距式 $x+2y=4 \\Rightarrow x_0 = \\frac{3}{2} \\Rightarrow m = \\frac{5}{6}$。' }
     ];
 
     // ==========================================
@@ -552,6 +557,50 @@
       if (i !== 0) addArchBay(i * 8.8, 27.3, Math.PI, i % 2 === 0);
     }
     scene.add(colonnadeGrp);
+
+    // Stone Garden Pathways connecting Origin -> 4 Stations & North Staircase
+    const pathMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.78 });
+    function addGardenPath(x1, z1, x2, z2, width) {
+      const dx = x2 - x1, dz = z2 - z1, len = Math.hypot(dx, dz);
+      const p = new THREE.Mesh(new THREE.BoxGeometry(width, 0.04, len), pathMat);
+      p.position.set((x1 + x2) / 2, 0.025, (z1 + z2) / 2);
+      p.rotation.y = Math.atan2(dx, dz);
+      p.receiveShadow = true;
+      scene.add(p);
+    }
+    addGardenPath(0, 0, -10, -8, 1.4);
+    addGardenPath(0, 0, 10, -8, 1.4);
+    addGardenPath(0, 0, 10, 9, 1.4);
+    addGardenPath(0, 0, -10, 9, 1.4);
+    addGardenPath(0, 0, 0, -27.5, 2.2);
+    addGardenPath(0, 0, 0, 27.5, 2.2);
+
+    // Grand South Entrance Archway & Ornamental Wooden Benches
+    const southArch = new THREE.Group();
+    southArch.position.set(0, 0.25, 27.3);
+    [-2.8, 2.8].forEach(px => {
+      const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, 4.6, 12), plasterMat);
+      pillar.position.set(px, 2.3, 0); pillar.castShadow = true;
+      const plinth = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.4, 0.95), rimMat);
+      plinth.position.set(px, 0.2, 0);
+      southArch.add(pillar, plinth);
+    });
+    const topArch = new THREE.Mesh(new THREE.TorusGeometry(2.8, 0.26, 10, 20, Math.PI), plasterMat);
+    topArch.position.set(0, 2.6, 0); topArch.castShadow = true;
+    const archBeam = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.45, 0.9), plasterMat);
+    archBeam.position.set(0, 4.8, 0); archBeam.castShadow = true;
+    southArch.add(topArch, archBeam);
+    scene.add(southArch);
+
+    // Flanking Reflecting Ponds near North Staircase
+    const waterMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.15, metalness: 0.45, transparent: true, opacity: 0.85 });
+    [-9.5, 9.5].forEach(px => {
+      const pondRim = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.6, 0.25, 16), rimMat);
+      pondRim.position.set(px, 0.1, -22.5); pondRim.receiveShadow = true;
+      const water = new THREE.Mesh(new THREE.CylinderGeometry(3.1, 3.1, 0.27, 16), waterMat);
+      water.position.set(px, 0.11, -22.5);
+      scene.add(pondRim, water);
+    });
 
     // Distant Layered Mountain Horizon & Mossy Garden Boulders
     const mountainMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.95, flatShading: true });
@@ -930,41 +979,40 @@
       avatarLimbs = { leftLeg: null, rightLeg: null, leftArm: null, rightArm: null };
 
       if (type === 2) {
-        // Sculpted Shiba Inu Assistant (0.95m tall, natural canine proportions)
-        const fur = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.75 });
-        const cream = new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.8 });
-        const darkMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.4 });
+        const fur = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.72 });
+        const cream = new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.78 });
+        const darkMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.35 });
         const collarMat = new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.5 });
 
-        const body = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.28, 0.78, 12), fur);
-        body.rotation.x = Math.PI / 2; body.position.set(0, 0.52, 0); body.castShadow = true;
-        const chest = new THREE.Mesh(new THREE.SphereGeometry(0.27, 12, 12), cream);
-        chest.position.set(0, 0.52, 0.32);
-        const collar = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.045, 8, 16), collarMat);
-        collar.rotation.x = Math.PI / 2.3; collar.position.set(0, 0.68, 0.34);
+        const body = new THREE.Mesh(new THREE.SphereGeometry(0.32, 16, 14), fur);
+        body.scale.set(0.85, 0.85, 1.45); body.position.set(0, 0.54, 0); body.castShadow = true;
+        const chest = new THREE.Mesh(new THREE.SphereGeometry(0.26, 14, 14), cream);
+        chest.position.set(0, 0.52, 0.28);
+        const collar = new THREE.Mesh(new THREE.TorusGeometry(0.21, 0.045, 10, 18), collarMat);
+        collar.rotation.x = Math.PI / 2.3; collar.position.set(0, 0.68, 0.32);
 
         const headGrp = new THREE.Group();
-        headGrp.position.set(0, 0.86, 0.42);
-        const cranium = new THREE.Mesh(new THREE.SphereGeometry(0.25, 14, 14), fur); cranium.castShadow = true;
-        const cheeks = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 12), cream); cheeks.position.set(0, -0.05, 0.06); cheeks.scale.set(1.05, 0.8, 0.9);
-        const snout = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.13, 0.2, 10), cream);
-        snout.rotation.x = Math.PI / 2; snout.position.set(0, -0.06, 0.24);
-        const nose = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 8), darkMat); nose.position.set(0, -0.03, 0.34);
-        [-0.1, 0.1].forEach(ex => {
-          const eye = new THREE.Mesh(new THREE.SphereGeometry(0.032, 8, 8), darkMat);
+        headGrp.position.set(0, 0.88, 0.42);
+        const cranium = new THREE.Mesh(new THREE.SphereGeometry(0.25, 18, 16), fur); cranium.castShadow = true;
+        const cheeks = new THREE.Mesh(new THREE.SphereGeometry(0.22, 14, 14), cream); cheeks.position.set(0, -0.05, 0.06); cheeks.scale.set(1.06, 0.8, 0.9);
+        const snout = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 12), cream);
+        snout.scale.set(1.0, 0.8, 1.45); snout.position.set(0, -0.06, 0.22);
+        const nose = new THREE.Mesh(new THREE.SphereGeometry(0.042, 10, 10), darkMat); nose.position.set(0, -0.03, 0.36);
+        [-0.095, 0.095].forEach(ex => {
+          const eye = new THREE.Mesh(new THREE.SphereGeometry(0.032, 10, 10), darkMat);
           eye.position.set(ex, 0.05, 0.21); headGrp.add(eye);
-          const ear = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.22, 4), fur);
-          ear.position.set(ex * 1.4, 0.24, -0.02); ear.rotation.z = ex < 0 ? 0.2 : -0.2; headGrp.add(ear);
+          const ear = new THREE.Mesh(new THREE.ConeGeometry(0.085, 0.22, 10), fur);
+          ear.position.set(ex * 1.4, 0.23, -0.02); ear.rotation.z = ex < 0 ? 0.22 : -0.22; headGrp.add(ear);
         });
         headGrp.add(cranium, cheeks, snout, nose);
 
-        const tail = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.055, 8, 12, Math.PI * 1.3), cream);
+        const tail = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.052, 10, 14, Math.PI * 1.35), cream);
         tail.position.set(0, 0.72, -0.44); tail.rotation.y = Math.PI / 2;
 
         function makeDogLeg(x, z) {
-          const pivot = new THREE.Group(); pivot.position.set(x, 0.4, z);
-          const upper = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.06, 0.32, 8), fur); upper.position.y = -0.16; upper.castShadow = true;
-          const paw = new THREE.Mesh(new THREE.SphereGeometry(0.065, 8, 8), cream); paw.scale.set(1, 0.7, 1.3); paw.position.set(0, -0.34, 0.03);
+          const pivot = new THREE.Group(); pivot.position.set(x, 0.42, z);
+          const upper = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.058, 0.34, 12), fur); upper.position.y = -0.17; upper.castShadow = true;
+          const paw = new THREE.Mesh(new THREE.SphereGeometry(0.065, 10, 10), cream); paw.scale.set(1, 0.7, 1.35); paw.position.set(0, -0.35, 0.03);
           pivot.add(upper, paw);
           return pivot;
         }
@@ -974,113 +1022,145 @@
         return;
       }
 
-      // Stylized Proportioned Student (Total height ~1.72m, ~1:5.5 head-to-body ratio)
+      // Sculpted Smooth Stylized Student (Zero BoxGeometry: LatheGeometry + TubeGeometry + Spheres)
       const isGirl = (type === 1);
-      const skinMat = new THREE.MeshStandardMaterial({ color: 0xfde2c4, roughness: 0.72 });
-      const shirtMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.65 });
-      const vestMat = new THREE.MeshStandardMaterial({ color: isGirl ? 0x3b82f6 : 0x1e293b, roughness: 0.7 });
-      const pantsMat = new THREE.MeshStandardMaterial({ color: isGirl ? 0x1d4ed8 : 0x334155, roughness: 0.75 });
-      const hairMat = new THREE.MeshStandardMaterial({ color: isGirl ? 0x451a03 : 0x18181b, roughness: 0.65 });
-      const shoeMat = new THREE.MeshStandardMaterial({ color: isGirl ? 0xf43f5e : 0x0f172a, roughness: 0.6 });
-      const packMat = new THREE.MeshStandardMaterial({ color: isGirl ? 0xf59e0b : 0x2563eb, roughness: 0.65 });
-      const eyeMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.3 });
+      const skinMat = new THREE.MeshStandardMaterial({ color: 0xfde2c4, roughness: 0.68 });
+      const shirtMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.6 });
+      const vestMat = new THREE.MeshStandardMaterial({ color: isGirl ? 0x3b82f6 : 0x1e293b, roughness: 0.65 });
+      const pantsMat = new THREE.MeshStandardMaterial({ color: isGirl ? 0x1d4ed8 : 0x334155, roughness: 0.72 });
+      const hairMat = new THREE.MeshStandardMaterial({ color: isGirl ? 0x451a03 : 0x18181b, roughness: 0.6 });
+      const shoeMat = new THREE.MeshStandardMaterial({ color: isGirl ? 0xf43f5e : 0x0f172a, roughness: 0.55 });
+      const packMat = new THREE.MeshStandardMaterial({ color: isGirl ? 0xf59e0b : 0x2563eb, roughness: 0.62 });
+      const eyeMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.25 });
+      const whiteMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
 
-      // Hip & Torso (y: 0.72 to 1.24)
-      const pelvis = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.18, 0.16, 12), pantsMat);
-      pelvis.position.y = 0.76;
-      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.16, 0.44, 12), shirtMat);
-      torso.scale.set(1.15, 1, 0.76); torso.position.y = 1.02; torso.castShadow = true;
-      const vest = new THREE.Mesh(new THREE.CylinderGeometry(0.198, 0.168, 0.36, 12), vestMat);
-      vest.scale.set(1.15, 1, 0.78); vest.position.y = 1.01;
-      const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.075, 0.12, 10), skinMat);
-      neck.position.y = 1.27;
-      avatarGroup.add(pelvis, torso, vest, neck);
+      // Contoured Torso & Vest via LatheGeometry
+      const torsoProfile = [
+        new THREE.Vector2(0.01, 0.0), new THREE.Vector2(0.165, 0.03),
+        new THREE.Vector2(0.15, 0.18), new THREE.Vector2(0.185, 0.36),
+        new THREE.Vector2(0.17, 0.45), new THREE.Vector2(0.075, 0.49)
+      ];
+      const torso = new THREE.Mesh(new THREE.LatheGeometry(torsoProfile, 16), vestMat);
+      torso.scale.set(1.14, 1, 0.78); torso.position.y = 0.76; torso.castShadow = true;
+
+      const collar = new THREE.Mesh(new THREE.TorusGeometry(0.088, 0.025, 10, 16), shirtMat);
+      collar.rotation.x = Math.PI / 2; collar.position.y = 1.23;
+      const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.072, 0.14, 12), skinMat);
+      neck.position.y = 1.28;
+      avatarGroup.add(torso, collar, neck);
 
       if (isGirl) {
-        const skirt = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.28, 0.28, 14), pantsMat);
-        skirt.position.y = 0.70; skirt.castShadow = true;
-        const ribbon = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.08, 0.04), new THREE.MeshStandardMaterial({ color: 0xf43f5e }));
-        ribbon.position.set(0, 1.18, 0.15);
+        const skirtProfile = [
+          new THREE.Vector2(0.17, 0.26), new THREE.Vector2(0.22, 0.14),
+          new THREE.Vector2(0.275, 0.0), new THREE.Vector2(0.01, 0.0)
+        ];
+        const skirt = new THREE.Mesh(new THREE.LatheGeometry(skirtProfile, 18), pantsMat);
+        skirt.position.y = 0.56; skirt.castShadow = true;
+        const ribbon = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 10), new THREE.MeshStandardMaterial({ color: 0xf43f5e }));
+        ribbon.scale.set(1.6, 0.8, 0.5); ribbon.position.set(0, 1.19, 0.14);
         avatarGroup.add(skirt, ribbon);
       } else {
-        const tie = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.22, 0.03), new THREE.MeshStandardMaterial({ color: 0x0ea5e9 }));
-        tie.position.set(0, 1.08, 0.15);
-        avatarGroup.add(tie);
+        const pelvis = new THREE.Mesh(new THREE.SphereGeometry(0.165, 14, 12), pantsMat);
+        pelvis.scale.set(1.12, 0.72, 0.8); pelvis.position.y = 0.75;
+        const tieCurve = new THREE.CatmullRomCurve3([new THREE.Vector3(0, 1.2, 0.14), new THREE.Vector3(0, 1.04, 0.16), new THREE.Vector3(0, 0.94, 0.14)]);
+        const tie = new THREE.Mesh(new THREE.TubeGeometry(tieCurve, 6, 0.024, 6, false), new THREE.MeshStandardMaterial({ color: 0x0ea5e9 }));
+        avatarGroup.add(pelvis, tie);
       }
 
-      // Detailed Backpack with Flap, Pocket & Shoulder Straps
+      // Rounded Sculpted Backpack + Curved Shoulder Straps
       const packGrp = new THREE.Group();
-      packGrp.position.set(0, 1.02, -0.19);
-      const packBody = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.38, 0.15), packMat); packBody.castShadow = true;
-      const packPocket = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.16, 0.06), vestMat); packPocket.position.set(0, -0.08, -0.09);
-      packGrp.add(packBody, packPocket);
+      packGrp.position.set(0, 1.0, -0.18);
+      const packMain = new THREE.Mesh(new THREE.SphereGeometry(0.19, 14, 14), packMat);
+      packMain.scale.set(0.95, 1.15, 0.58); packMain.castShadow = true;
+      const packPocket = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 12), vestMat);
+      packPocket.scale.set(1.05, 0.75, 0.45); packPocket.position.set(0, -0.07, -0.08);
+      packGrp.add(packMain, packPocket);
       [-0.1, 0.1].forEach(sx => {
-        const strap = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.34, 0.18), vestMat);
-        strap.position.set(sx, 0.03, 0.1);
+        const strapCurve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(sx, 0.16, 0.02),
+          new THREE.Vector3(sx * 1.1, 0.21, 0.16),
+          new THREE.Vector3(sx, 0.0, 0.24),
+          new THREE.Vector3(sx, -0.14, 0.06)
+        ]);
+        const strap = new THREE.Mesh(new THREE.TubeGeometry(strapCurve, 10, 0.022, 6, false), vestMat);
         packGrp.add(strap);
       });
       avatarGroup.add(packGrp);
 
-      // Sculpted Head & Layered Hair (y: 1.32 to 1.72)
+      // Sculpted Head, Ears, Expressive Eyes & Curved Layered Hair
       const headGrp = new THREE.Group();
-      headGrp.position.y = 1.49;
-      const head = new THREE.Mesh(new THREE.SphereGeometry(0.20, 18, 18), skinMat);
-      head.scale.set(0.95, 1.04, 0.96); head.castShadow = true;
-      const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.212, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.62), hairMat);
-      hairCap.position.y = 0.02; hairCap.rotation.x = -0.15;
-      const backHair = new THREE.Mesh(new THREE.SphereGeometry(0.21, 14, 14), hairMat);
-      backHair.scale.set(1.0, 1.08, 0.72); backHair.position.set(0, -0.02, -0.07);
-      headGrp.add(head, hairCap, backHair);
+      headGrp.position.y = 1.50;
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.195, 20, 20), skinMat);
+      head.scale.set(0.94, 1.04, 0.95); head.castShadow = true;
+      const hairCrown = new THREE.Mesh(new THREE.SphereGeometry(0.208, 20, 16, 0, Math.PI * 2, 0, Math.PI * 0.6), hairMat);
+      hairCrown.position.y = 0.025; hairCrown.rotation.x = -0.15;
+      const backHair = new THREE.Mesh(new THREE.SphereGeometry(0.205, 16, 16), hairMat);
+      backHair.scale.set(1.0, 1.06, 0.75); backHair.position.set(0, -0.02, -0.07);
+      headGrp.add(head, hairCrown, backHair);
 
-      // Eyes & Hair Bangs
-      [-0.07, 0.07].forEach(ex => {
-        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.024, 8, 8), eyeMat);
-        eye.position.set(ex, -0.01, 0.185);
-        headGrp.add(eye);
+      [-0.185, 0.185].forEach(ex => {
+        const ear = new THREE.Mesh(new THREE.SphereGeometry(0.04, 10, 10), skinMat);
+        ear.scale.set(0.6, 1.0, 0.8); ear.position.set(ex, -0.02, -0.01);
+        headGrp.add(ear);
       });
-      const bangs = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.07, 0.09), hairMat);
-      bangs.position.set(0, 0.12, 0.15); bangs.rotation.x = 0.25;
-      headGrp.add(bangs);
+      [-0.068, 0.068].forEach(ex => {
+        const sclera = new THREE.Mesh(new THREE.SphereGeometry(0.028, 10, 10), whiteMat);
+        sclera.scale.set(1.0, 1.15, 0.5); sclera.position.set(ex, -0.015, 0.176);
+        const iris = new THREE.Mesh(new THREE.SphereGeometry(0.02, 10, 10), eyeMat);
+        iris.scale.set(1.0, 1.15, 0.5); iris.position.set(ex, -0.015, 0.184);
+        headGrp.add(sclera, iris);
+      });
+      [-0.08, 0, 0.08].forEach((bx, bi) => {
+        const bang = new THREE.Mesh(new THREE.SphereGeometry(0.075, 12, 10), hairMat);
+        bang.scale.set(1.05, 0.7, 0.7);
+        bang.position.set(bx, 0.125 - (bi === 1 ? 0.015 : 0), 0.145);
+        headGrp.add(bang);
+      });
       if (isGirl) {
-        [-0.21, 0.21].forEach(tx => {
-          const tail = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.07, 0.32, 8), hairMat);
-          tail.position.set(tx, -0.06, -0.05); tail.rotation.z = tx < 0 ? 0.22 : -0.22;
+        [-0.19, 0.19].forEach(tx => {
+          const tailCurve = new THREE.CatmullRomCurve3([
+            new THREE.Vector3(tx, 0.04, -0.04),
+            new THREE.Vector3(tx * 1.25, -0.08, -0.07),
+            new THREE.Vector3(tx * 1.18, -0.24, -0.05)
+          ]);
+          const tail = new THREE.Mesh(new THREE.TubeGeometry(tailCurve, 8, 0.048, 8, false), hairMat);
           headGrp.add(tail);
         });
       }
       avatarGroup.add(headGrp);
 
-      // Hip-Pivoted Tapered Legs + Sneakers (y: 0 to 0.72)
+      // Hip-Pivoted Smooth Legs + Rounded Sneakers (Zero BoxGeometry)
       function makeLeg(x) {
         const pivot = new THREE.Group();
         pivot.position.set(x, 0.70, 0);
-        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.082, 0.062, 0.58, 10), isGirl ? skinMat : pantsMat);
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.078, 0.058, 0.58, 12), isGirl ? skinMat : pantsMat);
         leg.position.y = -0.29; leg.castShadow = true;
-        const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.10, 0.22), shoeMat);
-        shoe.position.set(0, -0.63, 0.04); shoe.castShadow = true;
-        const sole = new THREE.Mesh(new THREE.BoxGeometry(0.135, 0.03, 0.23), shirtMat);
-        sole.position.set(0, -0.68, 0.04);
-        pivot.add(leg, shoe, sole);
+        const shoeUpper = new THREE.Mesh(new THREE.SphereGeometry(0.072, 12, 10), shoeMat);
+        shoeUpper.scale.set(0.95, 0.75, 1.65); shoeUpper.position.set(0, -0.62, 0.04); shoeUpper.castShadow = true;
+        const shoeSole = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.076, 0.035, 12), shirtMat);
+        shoeSole.scale.set(0.95, 1, 1.65); shoeSole.position.set(0, -0.67, 0.04);
+        pivot.add(leg, shoeUpper, shoeSole);
         return pivot;
       }
-      const leftLeg = makeLeg(-0.11);
-      const rightLeg = makeLeg(0.11);
+      const leftLeg = makeLeg(-0.105);
+      const rightLeg = makeLeg(0.105);
 
-      // Shoulder-Pivoted Tapered Arms + Hands
+      // Shoulder-Pivoted Smooth Arms + Hands
       function makeArm(x) {
         const pivot = new THREE.Group();
         pivot.position.set(x, 1.18, 0);
-        const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.06, 0.16, 8), shirtMat);
-        sleeve.position.y = -0.07;
-        const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.042, 0.36, 8), skinMat);
+        const shoulder = new THREE.Mesh(new THREE.SphereGeometry(0.068, 10, 10), vestMat);
+        const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.056, 0.16, 10), vestMat);
+        sleeve.position.y = -0.08;
+        const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.04, 0.34, 10), skinMat);
         arm.position.y = -0.30; arm.castShadow = true;
-        const hand = new THREE.Mesh(new THREE.SphereGeometry(0.048, 8, 8), skinMat);
-        hand.position.y = -0.49;
-        pivot.add(sleeve, arm, hand);
+        const hand = new THREE.Mesh(new THREE.SphereGeometry(0.048, 10, 10), skinMat);
+        hand.position.y = -0.48;
+        pivot.add(shoulder, sleeve, arm, hand);
         return pivot;
       }
-      const leftArm = makeArm(-0.26);
-      const rightArm = makeArm(0.26);
+      const leftArm = makeArm(-0.245);
+      const rightArm = makeArm(0.245);
 
       avatarGroup.add(leftLeg, rightLeg, leftArm, rightArm);
       avatarLimbs = { leftLeg, rightLeg, leftArm, rightArm };
@@ -1214,7 +1294,7 @@
 
     let targetPos = null;
     const keys = {};
-    let camYaw = 0.25, camPitch = 0.46, isDragging = false;
+    let camYaw = 0.18, camPitch = 0.34, isDragging = false;
     let prevPointer = { x: 0, y: 0 }, pointerDownPos = { x: 0, y: 0 };
 
     window.addEventListener('keydown', (e) => {
@@ -1378,16 +1458,16 @@
       });
 
       if (state.camMode === 'overview') {
-        camera.position.lerp(new THREE.Vector3(0, 36, 26), 0.08);
-        camera.lookAt(0, 0, 0);
+        camera.position.lerp(new THREE.Vector3(0, 24, 38), 0.08);
+        camera.lookAt(0, 1.5, -5);
       } else {
-        const dist = 12.0;
+        const dist = 14.5;
         camera.position.lerp(new THREE.Vector3(
           avatarGroup.position.x + Math.sin(camYaw) * Math.cos(camPitch) * dist,
           avatarGroup.position.y + 1.8 + Math.sin(camPitch) * dist,
           avatarGroup.position.z + Math.cos(camYaw) * Math.cos(camPitch) * dist
         ), 0.12);
-        camera.lookAt(avatarGroup.position.x, avatarGroup.position.y + 1.3, avatarGroup.position.z);
+        camera.lookAt(avatarGroup.position.x, avatarGroup.position.y + 1.65, avatarGroup.position.z - 1.5);
       }
 
       if (composer) composer.render();
@@ -1446,12 +1526,26 @@
       update3DLiveLine();
     }
 
+    function renderMathIn(el) {
+      if (!el || typeof renderMathInElement !== 'function') return;
+      try {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+      } catch (e) {}
+    }
+
     function renderStationBody() {
       const body = document.getElementById('panelBody');
       if (state.activeStation === 0) renderStation1(body);
       else if (state.activeStation === 1) renderStation2(body);
       else if (state.activeStation === 2) renderStation3(body);
       else if (state.activeStation === 3) renderStation4(body);
+      renderMathIn(body);
     }
 
     function renderStation1(body) {
@@ -1463,15 +1557,15 @@
 
       body.innerHTML = `
         <div class="rounded-xl bg-sky-500/15 border border-sky-400/30 p-3 text-xs leading-relaxed">
-          <strong class="text-sky-300">探索目標：</strong>了解為何斜率式 <code class="px-1 bg-black/30 rounded">(y - y₀)/(x - x₀) = m</code> 會把點 A 挖空，而同乘 <code class="px-1 bg-black/30 rounded">(x - x₀)</code> 變成點斜式就能補回點 A；並觀察鉛直線為何無法使用點斜式。
+          <strong class="text-sky-300">探索目標：</strong>了解為何斜率式 $\\frac{y - y_0}{x - x_0} = m$ 會把定點 $A(x_0, y_0)$ 挖空，而同乘 $(x - x_0)$ 變成點斜式 $y - y_0 = m(x - x_0)$ 就能補回點 $A$；並觀察鉛直線為何無法使用點斜式。
         </div>
         <canvas id="c2d_s1" width="400" height="220" class="w-full rounded-xl border border-white/15"></canvas>
         <div class="rounded-xl bg-white/5 border border-white/10 p-3 space-y-2.5">
           <div class="flex items-center justify-between flex-wrap gap-1.5">
-            <span class="text-xs font-semibold text-slate-200">定點 A(x₀, y₀) = (${x0}, ${y0})</span>
+            <span class="text-xs font-semibold text-slate-200">定點 $A(x_0, y_0) = (${x0}, ${y0})$</span>
             <div class="flex gap-1.5">
               <button id="s1ToggleHole" class="px-2 py-1 rounded text-[11px] ${holeMode ? 'bg-rose-500 text-white' : 'bg-white/10 text-slate-200'}">
-                ${holeMode ? '分式模式（A被挖空）' : '切換分式挖洞觀察'}
+                ${holeMode ? '分式模式（$A$ 被挖空）' : '切換分式挖洞觀察'}
               </button>
               <button id="s1ToggleVert" class="px-2 py-1 rounded text-[11px] ${isVertical ? 'bg-amber-400 text-slate-950 font-bold' : 'bg-white/10 text-slate-200'}">
                 ${isVertical ? '已設為鉛直線' : '設為鉛直線'}
@@ -1479,13 +1573,13 @@
             </div>
           </div>
           <div class="grid grid-cols-2 gap-2">
-            <div><label class="text-[11px] text-slate-300">x₀ = ${x0}</label><input id="s1x0" type="range" min="-6" max="6" step="1" value="${x0}" class="w-full" /></div>
-            <div><label class="text-[11px] text-slate-300">y₀ = ${y0}</label><input id="s1y0" type="range" min="-4" max="4" step="1" value="${y0}" class="w-full" /></div>
+            <div><label class="text-[11px] text-slate-300">$x_0 = ${x0}$</label><input id="s1x0" type="range" min="-6" max="6" step="1" value="${x0}" class="w-full" /></div>
+            <div><label class="text-[11px] text-slate-300">$y_0 = ${y0}$</label><input id="s1y0" type="range" min="-4" max="4" step="1" value="${y0}" class="w-full" /></div>
           </div>
           <div>
             <div class="flex justify-between text-[11px] text-slate-300">
-              <span>斜率 m = ${isVertical ? '無定義（鉛直線）' : m}</span>
-              <button id="s1ZeroM" class="text-sky-300 underline">設為水平線 (m=0)</button>
+              <span>斜率 $m =$ ${isVertical ? '無定義（鉛直線）' : `$${m}$`}</span>
+              <button id="s1ZeroM" class="text-sky-300 underline">設為水平線 ($m = 0$)</button>
             </div>
             <input id="s1m" type="range" min="-3" max="3" step="0.5" value="${m}" ${isVertical ? 'disabled' : ''} class="w-full" />
           </div>
@@ -1493,16 +1587,20 @@
         <div class="rounded-xl p-3 border ${isVertical ? 'bg-rose-500/15 border-rose-400/40' : 'bg-slate-900/70 border-white/15'} space-y-1.5">
           ${isVertical ? `
             <div class="text-rose-300 font-bold text-xs">⚠ 鉛直線沒有斜率，點斜式失效！</div>
-            <div class="text-sm font-mono text-white">直接寫出鉛直線方程式：x = ${x0}</div>
+            <div class="text-sm text-white">直接寫出鉛直線方程式：$x = ${x0}$</div>
           ` : `
-            <div class="text-xs text-slate-300">點斜式：<span class="font-mono text-sky-300 font-bold">y ${ySign} = ${m}(x ${xSign})</span></div>
-            <div class="text-xs text-slate-300">展開成斜截式：<span class="font-mono text-emerald-300 font-bold">y = ${m}x ${kSign}</span></div>
-            ${holeMode ? '<div class="text-[11px] text-rose-300 mt-1">⚠ 目前在分式 (y-y₀)/(x-x₀)=m 狀態，代入 A(x₀,y₀) 分母為 0，故點 A 處為空心！</div>' : ''}
+            <div class="text-xs text-slate-300">點斜式：<span class="text-sky-300 font-bold">$y ${ySign} = ${m}(x ${xSign})$</span></div>
+            <div class="text-xs text-slate-300">展開成斜截式：<span class="text-emerald-300 font-bold">$y = ${m}x ${kSign}$</span></div>
+            ${holeMode ? '<div class="text-[11px] text-rose-300 mt-1">⚠ 目前在分式 $\\frac{y-y_0}{x-x_0}=m$ 狀態，代入 $A(x_0,y_0)$ 分母為 $0$，故點 $A$ 處為空心！</div>' : ''}
           `}
         </div>
-        <div class="rounded-xl bg-white/5 border border-white/10 p-3 space-y-2">
-          <div class="font-semibold text-xs text-amber-300">暖身小練習（反讀點斜式）</div>
-          <p class="text-xs text-slate-200">直線 L : y + 2 = -3(x - 1) 過定點 (1, -2)、斜率為 -3，且點 (0, 1) 代入 1+2 = -3(0-1) 成立，故在 L 上。</p>
+        <div class="rounded-xl bg-white/5 border border-white/10 p-3 space-y-2 text-xs">
+          <div class="font-semibold text-amber-300">講義例題 1 與隨堂練習 1</div>
+          <div class="text-slate-200 leading-relaxed">
+            <strong>【暖身反讀】</strong>直線 $L : y + 2 = -3(x - 1)$ 過定點 $(1, -2)$、斜率 $m = -3$，且 $(0, 1)$ 代入成立故在 $L$ 上。<br/>
+            <strong>【例題 1】</strong>已知過 $A(2, -1)$ 且斜率 $m = 3$，由點斜式得 $y - (-1) = 3(x - 2) \\Rightarrow 3x - y - 7 = 0$。<br/>
+            <strong>【隨堂 1】</strong>過兩點 $P(3, -2)$、$Q(3, 5)$ 時，$x$ 坐標皆為 $3$（鉛直線無斜率），方程式直接寫為 $x = 3$。
+          </div>
         </div>
       `;
 
@@ -1538,37 +1636,39 @@
 
       body.innerHTML = `
         <div class="rounded-xl bg-emerald-500/15 border border-emerald-400/30 p-3 text-xs leading-relaxed">
-          <strong class="text-emerald-300">核心觀念：</strong>截距是直線與坐標軸「恰交於一點」的<strong>坐標值（有正負也可以是 0），並不是距離</strong>！試著把 a 或 b 拉到 0 看看截距式會發生什麼事。
+          <strong class="text-emerald-300">核心觀念：</strong>截距是直線與坐標軸「恰交於一點」的<strong>坐標值（有正負也可以是 $0$），並不是距離</strong>！試著把 $a$ 或 $b$ 拉到 $0$ 看看截距式會發生什麼事。
         </div>
         <canvas id="c2d_s2" width="400" height="220" class="w-full rounded-xl border border-white/15"></canvas>
         <div class="rounded-xl bg-white/5 border border-white/10 p-3 space-y-2.5">
           <div>
             <div class="flex justify-between text-[11px]">
-              <span class="${a < 0 ? 'text-amber-300 font-bold' : 'text-slate-300'}">x 截距 a = ${a} ${a < 0 ? '（負數代表在原點左側！）' : ''}</span>
-              <span class="text-slate-400">與原點距離 |a| = ${Math.abs(a)}</span>
+              <span class="${a < 0 ? 'text-amber-300 font-bold' : 'text-slate-300'}">$x$ 截距 $a = ${a}$ ${a < 0 ? '（負數代表在原點左側！）' : ''}</span>
+              <span class="text-slate-400">與原點距離 $|a| = ${Math.abs(a)}$</span>
             </div>
             <input id="s2a" type="range" min="-6" max="6" step="1" value="${a}" class="w-full" />
           </div>
           <div>
             <div class="flex justify-between text-[11px]">
-              <span class="${b < 0 ? 'text-amber-300 font-bold' : 'text-slate-300'}">y 截距 b = ${b} ${b < 0 ? '（負數代表在原點下方！）' : ''}</span>
-              <span class="text-slate-400">與原點距離 |b| = ${Math.abs(b)}</span>
+              <span class="${b < 0 ? 'text-amber-300 font-bold' : 'text-slate-300'}">$y$ 截距 $b = ${b}$ ${b < 0 ? '（負數代表在原點下方！）' : ''}</span>
+              <span class="text-slate-400">與原點距離 $|b| = ${Math.abs(b)}$</span>
             </div>
             <input id="s2b" type="range" min="-5" max="5" step="1" value="${b}" class="w-full" />
           </div>
         </div>
         <div class="rounded-xl p-3 border ${invalidIntercept ? 'bg-rose-500/15 border-rose-400/40' : 'bg-slate-900/70 border-white/15'} space-y-1.5">
           ${invalidIntercept ? `
-            <div class="text-rose-300 font-bold text-xs">⚠ 除以零警告：截距式 x/a + y/b = 1 失效！</div>
-            <div class="text-xs text-slate-200">當 a = 0 或 b = 0 時，分母為 0 沒有意義（直線過原點或與坐標軸平行），因此設截距式前一定要先檢查是否過原點！</div>
+            <div class="text-rose-300 font-bold text-xs">⚠ 除以零警告：截距式 $\\frac{x}{a} + \\frac{y}{b} = 1$ 失效！</div>
+            <div class="text-xs text-slate-200">當 $a = 0$ 或 $b = 0$ 時，分母為 $0$ 沒有意義（直線過原點或與坐標軸平行），因此設截距式前一定要先檢查是否過原點！</div>
           ` : `
-            <div class="text-xs text-slate-300">截距式：<span class="font-mono text-emerald-300 font-bold">x/(${a}) + y/(${b}) = 1</span></div>
-            <div class="text-xs text-slate-300">斜率：<span class="font-mono text-sky-300">-b/a = ${(-b / a).toFixed(2)}</span> ｜ 兩軸圍成三角形面積：<span class="font-mono text-amber-300">1/2 |a||b| = ${area}</span></div>
+            <div class="text-xs text-slate-300">截距式：<span class="text-emerald-300 font-bold">$\\frac{x}{${a}} + \\frac{y}{${b}} = 1$</span></div>
+            <div class="text-xs text-slate-300">斜率：<span class="text-sky-300">$m = -\\frac{b}{a} = ${(-b / a).toFixed(2)}$</span> ｜ 面積：<span class="text-amber-300">$\\frac{1}{2}|a||b| = ${area}$</span></div>
           `}
         </div>
-        <div class="rounded-xl bg-white/5 border border-white/10 p-3 text-xs space-y-1">
-          <div class="font-semibold text-amber-300">講義陷阱提醒（觀念檢查）</div>
-          <p class="text-slate-300">過點 (1, 2) 且「x, y 截距相等」的直線有 <strong>2 條</strong>：除了 <code class="bg-black/30 px-1 rounded">x + y = 3</code>，別忘了兩截距皆為 0 的過原點直線 <code class="bg-black/30 px-1 rounded">2x - y = 0</code>！</p>
+        <div class="rounded-xl bg-white/5 border border-white/10 p-3 text-xs space-y-1.5 leading-relaxed">
+          <div class="font-semibold text-amber-300">講義例題 2 與迷思陷阱提醒</div>
+          <p class="text-slate-200"><strong>【斜截式】</strong>斜率 $m$、$y$ 截距 $b$ $\\Rightarrow$ 過 $(0, b)$ 得 $y = mx + b$。</p>
+          <p class="text-slate-200"><strong>【例題 2】</strong>過 $(1, 2)$ 且「$x, y$ 截距相等」的直線有 <strong>2 條</strong>：除了設 $\\frac{x}{a}+\\frac{y}{a}=1$ 解得 $x + y = 3$，別忘了兩截距皆為 $0$ 的過原點直線 $2x - y = 0$！</p>
+          <p class="text-slate-300"><strong>【隨堂 2】</strong>斜率 $-\\frac{1}{2}$ 且 $x$ 截距為 $4$ 代表過 $(4, 0)$，切勿誤代成 $y = -\\frac{1}{2}x + 4$！</p>
         </div>
       `;
 
@@ -1602,28 +1702,28 @@
       const { a, b, c } = state.s3;
       const notLine = (a === 0 && b === 0);
       const isVert = (!notLine && b === 0);
-      const mText = notLine ? '非直線' : isVert ? '無（鉛直線）' : (-a / b).toFixed(2);
-      const xInt = a === 0 ? '無（水平線或重合）' : (-c / a).toFixed(2);
-      const yInt = b === 0 ? '無（鉛直線或重合）' : (-c / b).toFixed(2);
+      const mText = notLine ? '非直線' : isVert ? '無（鉛直線）' : `$${(-a / b).toFixed(2)}$`;
+      const xInt = a === 0 ? '無（水平線或重合）' : `$${(-c / a).toFixed(2)}$`;
+      const yInt = b === 0 ? '無（鉛直線或重合）' : `$${(-c / b).toFixed(2)}$`;
 
       body.innerHTML = `
         <div class="rounded-xl bg-violet-500/15 border border-violet-400/30 p-3 text-xs leading-relaxed">
-          <strong class="text-violet-300">一般式 ax + by + c = 0（a, b 不全為 0）：</strong>唯一能無遺漏涵蓋平面上所有直線（含鉛直線）的表示法！試著調整 b = 0 或 a = b = 0 觀察變化。
+          <strong class="text-violet-300">一般式 $ax + by + c = 0$（$a, b$ 不全為 $0$）：</strong>唯一能無遺漏涵蓋平面上所有直線（含鉛直線）的表示法！試著調整 $b = 0$ 或 $a = b = 0$ 觀察變化。
         </div>
         <canvas id="c2d_s3" width="400" height="200" class="w-full rounded-xl border border-white/15"></canvas>
         <div class="rounded-xl bg-white/5 border border-white/10 p-3 space-y-2">
           <div class="grid grid-cols-3 gap-2">
-            <div><label class="text-[11px] text-slate-300">a = ${a}</label><input id="s3a" type="range" min="-6" max="6" step="1" value="${a}" class="w-full" /></div>
-            <div><label class="text-[11px] text-slate-300">b = ${b}</label><input id="s3b" type="range" min="-6" max="6" step="1" value="${b}" class="w-full" /></div>
-            <div><label class="text-[11px] text-slate-300">c = ${c}</label><input id="s3c" type="range" min="-12" max="12" step="1" value="${c}" class="w-full" /></div>
+            <div><label class="text-[11px] text-slate-300">$a = ${a}$</label><input id="s3a" type="range" min="-6" max="6" step="1" value="${a}" class="w-full" /></div>
+            <div><label class="text-[11px] text-slate-300">$b = ${b}$</label><input id="s3b" type="range" min="-6" max="6" step="1" value="${b}" class="w-full" /></div>
+            <div><label class="text-[11px] text-slate-300">$c = ${c}$</label><input id="s3c" type="range" min="-12" max="12" step="1" value="${c}" class="w-full" /></div>
           </div>
           <div class="p-2.5 rounded-lg ${notLine ? 'bg-rose-500/20 border border-rose-400/40' : 'bg-slate-900/80'} text-xs space-y-1">
             ${notLine ? `
-              <div class="text-rose-300 font-bold">⚠ a = b = 0 時不是直線！</div>
-              <div>c = 0 時為整張平面；c ≠ 0 時為無解（空集合）。</div>
+              <div class="text-rose-300 font-bold">⚠ $a = b = 0$ 時不是直線！</div>
+              <div>$c = 0$ 時為整張平面；$c \\neq 0$ 時為無解（空集合）。</div>
             ` : `
-              <div class="font-mono text-violet-300 font-bold text-sm">${a}x ${b >= 0 ? '+ ' + b : '- ' + Math.abs(b)}y ${c >= 0 ? '+ ' + c : '- ' + Math.abs(c)} = 0</div>
-              <div class="text-slate-300">斜率：<strong>${mText}</strong> ｜ x截距：<strong>${xInt}</strong> ｜ y截距：<strong>${yInt}</strong></div>
+              <div class="text-violet-300 font-bold text-sm">$${a}x ${b >= 0 ? '+ ' + b : '- ' + Math.abs(b)}y ${c >= 0 ? '+ ' + c : '- ' + Math.abs(c)} = 0$</div>
+              <div class="text-slate-300">斜率 $m = -\\frac{a}{b}$：<strong>${mText}</strong> ｜ $x$ 截距：<strong>${xInt}</strong> ｜ $y$ 截距：<strong>${yInt}</strong></div>
             `}
           </div>
         </div>
@@ -1633,13 +1733,18 @@
             <table class="w-full text-[11px] text-left border-collapse">
               <thead><tr class="border-b border-white/20 text-slate-300"><th class="py-1 pr-2">形式</th><th class="py-1 pr-2">標準式</th><th class="py-1">無法表示的直線</th></tr></thead>
               <tbody class="divide-y divide-white/10 text-slate-200">
-                <tr><td class="py-1.5 pr-2 font-semibold">點斜式</td><td class="pr-2 font-mono">y-y₀=m(x-x₀)</td><td>鉛直線（無斜率）</td></tr>
-                <tr><td class="py-1.5 pr-2 font-semibold">斜截式</td><td class="pr-2 font-mono">y=mx+b</td><td>鉛直線</td></tr>
-                <tr><td class="py-1.5 pr-2 font-semibold">截距式</td><td class="pr-2 font-mono">x/a+y/b=1</td><td>過原點、水平線、鉛直線</td></tr>
-                <tr><td class="py-1.5 pr-2 font-semibold text-emerald-300">一般式</td><td class="pr-2 font-mono">ax+by+c=0</td><td class="text-emerald-300">無限制（全平面適用）</td></tr>
+                <tr><td class="py-1.5 pr-2 font-semibold">點斜式</td><td class="pr-2">$y - y_0 = m(x - x_0)$</td><td>鉛直線（無斜率）</td></tr>
+                <tr><td class="py-1.5 pr-2 font-semibold">斜截式</td><td class="pr-2">$y = mx + b$</td><td>鉛直線</td></tr>
+                <tr><td class="py-1.5 pr-2 font-semibold">截距式</td><td class="pr-2">$\\frac{x}{a} + \\frac{y}{b} = 1$</td><td>過原點、水平線、鉛直線</td></tr>
+                <tr><td class="py-1.5 pr-2 font-semibold text-emerald-300">一般式</td><td class="pr-2">$ax + by + c = 0$</td><td class="text-emerald-300">無限制（全平面適用）</td></tr>
               </tbody>
             </table>
           </div>
+        </div>
+        <div class="rounded-xl bg-white/5 border border-white/10 p-3 text-xs space-y-1.5 leading-relaxed">
+          <div class="font-semibold text-amber-300">講義例題 3 與隨堂練習 3</div>
+          <p class="text-slate-200"><strong>【例題 3】</strong>若 $ax + by + c = 0$ 中 $ab < 0$ 且 $ac > 0$，則 $x$ 截距 $-\\frac{c}{a} < 0$、$y$ 截距 $-\\frac{c}{b} > 0$，直線通過一、二、三象限。</p>
+          <p class="text-slate-200"><strong>【隨堂 3】</strong>直線 $(k+1)x + (2k-1)y - 3 = 0$ 恆過定點：改寫為 $(x+2y)k + (x-y-3) = 0$，解聯立得定點 $(2, -1)$。</p>
         </div>
       `;
 
