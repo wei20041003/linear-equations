@@ -1,0 +1,25 @@
+{
+  "assets": [
+    { "file": "avatar1.glb", "name": "探險家", "emoji": "🧭", "role": "avatar", "scale": 1 },
+    { "file": "avatar.glb",  "name": "香蕉人", "emoji": "🍌", "role": "avatar", "scale": 1 },
+    { "file": "avatar2.glb", "name": "粉紅小怪", "emoji": "🧸", "role": "avatar", "scale": 1 },
+    { "file": "avatar3.glb", "name": "騎士", "emoji": "🛡️", "role": "avatar", "scale": 1 },
+
+    { "file": "tree_oak.glb",     "role": "tree", "scale": 1.6 },
+    { "file": "tree_pine.glb",    "role": "tree", "scale": 1.7 },
+    { "file": "tree_twisted.glb", "role": "tree", "scale": 1.2 },
+
+    { "file": "lantern.glb",  "role": "lantern",  "scale": 0.8 },
+    { "file": "pavilion.glb", "role": "pavilion", "scale": 1 },
+
+    { "file": "rock_a.glb", "role": "rock", "scale": 1.2 },
+    { "file": "rock_b.glb", "role": "rock", "scale": 1.0 },
+
+    { "file": "bush_flowers.glb", "role": "prop", "scale": 0.5,
+      "places": [[-29,-29],[-17,-20],[31,-28],[18,-21],[-33,28],[-20,29],[38,16],[26,26],[-8,-46],[8,-47]] },
+    { "file": "flower_group.glb", "role": "prop", "scale": 0.3,
+      "places": [[-27,-19],[-19,-28],[28,-20],[20,-31],[-31,19],[-22,21],[35,22],[-4,-37],[4,-38]] },
+    { "file": "fern.glb", "role": "prop", "scale": 0.35,
+      "places": [[-30,-3],[-30,3],[30,-3],[30,3],[-30,11],[30,-11],[-34,0],[34,0],[-13,-33],[13,-34]] }
+  ]
+}
